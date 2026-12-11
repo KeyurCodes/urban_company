@@ -1,4 +1,4 @@
-# HomeServ — Home Services Platform (Beta)
+# Urban Company — Home Services Platform (Beta)
 
 A complete home services marketplace for cleaning, dishwashing and household help, in three parts:
 
