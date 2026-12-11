@@ -1,0 +1,59 @@
+<%- include('_top') %>
+<% const doc = f => f ? (/\.pdf$/i.test(f) ? `<a class="doc-thumb" href="/uploads/${f}" target="_blank">PDF document</a>` : `<a class="doc-thumb" href="/uploads/${f}" target="_blank"><img src="/uploads/${f}" alt="">Open</a>`) : '<div class="doc-thumb muted">Not uploaded</div>'; %>
+<div class="page-head">
+  <div><a href="/admin/workers" class="muted">← Professionals</a><div class="row mt8" style="gap:14px"><%- avatar(worker.id, worker.name, worker.photo, 56) %><h1 class="mb0"><%= worker.name %> <span class="badge <%= worker.status %>" style="vertical-align:middle"><%= worker.status %></span></h1></div></div>
+  <div class="row">
+    <% if (worker.status !== 'approved') { %><form method="post" action="/admin/workers/<%= worker.id %>/status"><input type="hidden" name="status" value="approved"><button class="btn"><%- icon('check', 16) %>Approve</button></form><% } %>
+    <% if (worker.status === 'approved') { %><form method="post" action="/admin/workers/<%= worker.id %>/status" onsubmit="return confirm('Suspend this professional?')"><input type="hidden" name="status" value="suspended"><button class="btn danger">Suspend</button></form><% } %>
+  </div>
+</div>
+<div class="split" style="grid-template-columns: 1fr 360px">
+  <div class="stack">
+    <div class="card">
+      <h3>Details</h3>
+      <dl class="kv">
+        <dt>Phone</dt><dd>+91 <%= worker.phone %></dd><dt>Email</dt><dd><%= worker.email || '—' %></dd>
+        <dt>Gender / DOB</dt><dd><%= worker.gender || '—' %> / <%= worker.dob || '—' %></dd><dt>Languages</dt><dd><%= worker.languages || '—' %></dd>
+        <dt>Experience</dt><dd><%= worker.experience_years %> years</dd><dt>Lives in</dt><dd><%= worker.home_pincode || '—' %></dd>
+        <dt>Aadhaar</dt><dd>XXXX XXXX <%= worker.aadhaar_last4 || '—' %></dd><dt>PAN</dt><dd><%= worker.pan || '—' %></dd>
+        <dt>Bank</dt><dd><%= worker.bank_name || '—' %> ••<%= worker.account_last4 || '' %> · <%= worker.ifsc || '' %></dd>
+        <dt>Registered</dt><dd><%= worker.created_at %></dd><% if (worker.approved_at) { %><dt>Approved</dt><dd><%= worker.approved_at %></dd><% } %>
+        <% if (worker.reject_reason) { %><dt>Reason</dt><dd style="color:var(--danger)"><%= worker.reject_reason %></dd><% } %>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Documents</h3>
+      <div class="grid g4">
+        <div><small>Photo</small><%- doc(worker.photo) %></div><div><small>Aadhaar</small><%- doc(worker.aadhaar_file) %></div>
+        <div><small>PAN</small><%- doc(worker.pan_file) %></div><div><small>Police verification</small><%- doc(worker.police_file) %></div>
+      </div>
+    </div>
+    <div class="card flush">
+      <div class="card-head"><h3>Recent jobs</h3></div>
+      <% if (!jobs.length) { %><div class="empty">No jobs yet.</div><% } else { %>
+      <table class="table"><tbody><% jobs.forEach(j => { %><tr class="click" onclick="location='/admin/bookings/<%= j.code %>'"><td><b><%= j.code %></b><div class="muted" style="font-size:12px"><%= j.items %></div></td><td><%= h.prettyDate(j.service_date) %></td><td><%= j.rating ? '★ ' + j.rating : '' %></td><td class="right"><span class="badge <%= j.status %>"><%= h.STATUS_LABELS[j.status] %></span></td></tr><% }) %></tbody></table><% } %>
+    </div>
+  </div>
+  <aside class="stack">
+    <div class="card">
+      <h3>Performance</h3>
+      <dl class="kv"><dt>Rating</dt><dd><%= worker.rating_count ? '★ ' + worker.rating.toFixed(2) + ' (' + worker.rating_count + ')' : '—' %></dd><dt>Jobs done</dt><dd><%= worker.jobs_done %></dd>
+      <dt>Offers</dt><dd><%= offerStats.total || 0 %> received</dd><dt>Accepted</dt><dd><%= offerStats.accepted || 0 %></dd><dt>Declined / missed</dt><dd><%= (offerStats.declined || 0) + (offerStats.expired || 0) %></dd>
+      <dt>Online</dt><dd><span class="dot <%= worker.online ? 'on' : '' %>"></span> <%= worker.online ? 'Yes' : 'No' %></dd></dl>
+    </div>
+    <form class="card" method="post" action="/admin/workers/<%= worker.id %>">
+      <h3>Skills and areas</h3>
+      <div class="checks"><% categories.forEach(c => { %><label class="check"><input type="checkbox" name="skills" value="<%= c.slug %>" <%= worker.skills.split(',').includes(c.slug) ? 'checked' : '' %>><%= c.name %></label><% }) %></div>
+      <div class="mt16"><% [...new Set(areas.map(a => a.city))].forEach(city => { %><div class="muted mt8" style="font-size:12px;font-weight:600"><%= city %></div><div class="checks"><% areas.filter(a => a.city === city).forEach(a => { %><label class="check"><input type="checkbox" name="pincodes" value="<%= a.pincode %>" <%= worker.pincodes.split(',').includes(a.pincode) ? 'checked' : '' %>><%= a.locality %></label><% }) %></div><% }) %></div>
+      <button class="btn ghost block mt16">Save</button>
+    </form>
+    <% if (worker.status !== 'rejected') { %>
+    <details class="card"><summary style="cursor:pointer;font-weight:600;color:var(--danger)">Reject application</summary>
+      <form method="post" action="/admin/workers/<%= worker.id %>/status" class="mt16"><input type="hidden" name="status" value="rejected">
+        <div class="field"><label>Reason (sent to the applicant)</label><input type="text" name="reason" placeholder="Aadhaar photo is not clear" required></div>
+        <button class="btn danger block">Reject</button></form>
+    </details>
+    <% } %>
+  </aside>
+</div>
+<%- include('_bottom') %>

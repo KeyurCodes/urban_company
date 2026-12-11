@@ -1,0 +1,57 @@
+<%- include('_top') %>
+<div class="page-head"><div><a href="/admin/services" class="muted">← Services</a><h1 class="mt8"><%= isNew ? 'New service' : service.name %></h1></div><% if (!isNew) { %><a class="btn ghost" target="_blank" href="/s/<%= service.slug %>">View on website</a><% } %></div>
+<form method="post" enctype="multipart/form-data" class="split" style="grid-template-columns: 1fr 420px">
+  <div class="card">
+    <div class="grid g2">
+      <div class="field"><label>Name</label><input type="text" name="name" value="<%= service.name %>" required></div>
+      <div class="field"><label>Category</label><select name="category_id"><% categories.forEach(c => { %><option value="<%= c.id %>" <%= c.id === service.category_id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+    </div>
+    <div class="field"><label>Description</label><textarea name="description"><%= service.description %></textarea></div>
+    <div class="grid g2">
+      <div class="field"><label>What's included (one per line)</label><textarea name="includes" rows="6"><%= (service.includes || '').split('|').join('\n') %></textarea></div>
+      <div class="field"><label>Not included (one per line)</label><textarea name="excludes" rows="6"><%= (service.excludes || '').split('|').join('\n') %></textarea></div>
+    </div>
+    <div class="field"><label>Main picture (shown on the service page and cards)</label>
+      <div class="photo-edit">
+        <div class="opt-img"><img src="<%= h.serviceImage(service, (categories.find(c => c.id === service.category_id) || {}).slug) %>" alt=""></div>
+        <div><input type="file" name="service_photo" accept="image/jpeg,image/png,image/webp">
+          <div class="muted" style="font-size:12px">JPG, PNG or WebP, under 5 MB. Landscape photos look best.</div>
+          <% if (service.image) { %><label class="check mt8"><input type="checkbox" name="service_photo_remove" value="1">Remove photo, use the built-in picture</label><% } %></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="field"><label>Duration (minutes)</label><input type="number" name="duration_min" min="15" step="15" value="<%= service.duration_min %>"></div>
+      <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="active" value="1" <%= service.active ? 'checked' : '' %>>Show on website</label></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Options and prices</h3>
+    <div id="variants">
+      <% (variants.length ? variants : [{ id: 'new', label: '', price: '' }]).forEach(v => { %>
+        <div class="v mb16">
+          <div class="row"><input type="hidden" name="v_id" value="<%= v.id %>"><input type="text" name="v_label" placeholder="e.g. 2 BHK" value="<%= v.label %>"><input type="number" name="v_price" placeholder="Rs" min="1" value="<%= v.price %>" style="max-width:110px"><button type="button" class="btn ghost sm" onclick="this.closest('.v').remove()">✕</button></div>
+          <% if (v.id !== 'new') { %>
+          <div class="photo-edit mt8">
+            <div class="opt-img sm"><img src="<%= h.variantImage(v, service, (categories.find(c => c.id === service.category_id) || {}).slug) %>" alt=""></div>
+            <div style="font-size:12px"><input type="file" name="v_photo_<%= v.id %>" accept="image/jpeg,image/png,image/webp" aria-label="Photo for <%= v.label %>">
+              <% if (v.image) { %><label class="check"><input type="checkbox" name="v_photo_remove_<%= v.id %>" value="1">Remove photo</label><% } else { %><div class="muted">Built-in picture. Upload a photo to replace it.</div><% } %></div>
+          </div>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+    <button type="button" class="btn ghost sm" id="addv">+ Add option</button>
+    <p class="muted mt8" style="font-size:12px">You can add a photo to a new option after you save it.</p>
+    <div class="divider"></div>
+    <button class="btn block">Save service</button>
+  </div>
+</form>
+<script>
+document.getElementById('addv').onclick = () => {
+  const d = document.createElement('div'); d.className = 'row mb16 v';
+  d.innerHTML = '<input type="hidden" name="v_id" value="new"><input type="text" name="v_label" placeholder="Option name"><input type="number" name="v_price" placeholder="Rs" min="1" style="max-width:110px"><button type="button" class="btn ghost sm" onclick="this.parentNode.remove()">✕</button>';
+  d.style.display = 'flex';
+  document.getElementById('variants').appendChild(d);
+};
+</script>
+<%- include('_bottom') %>

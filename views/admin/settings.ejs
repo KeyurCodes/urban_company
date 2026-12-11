@@ -1,0 +1,21 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Settings</h1></div>
+<div class="split" style="grid-template-columns: 1fr 420px">
+  <form class="card" method="post">
+    <h3>Business rules</h3>
+    <div class="grid g2">
+      <% Object.entries(labels).forEach(([k, [label, type]]) => { %>
+        <div class="field"><label><%= label %></label><input type="<%= type === 'number' ? 'number' : 'text' %>" step="any" name="<%= k %>" value="<%= values[k] %>"></div>
+      <% }) %>
+    </div>
+    <button class="btn">Save settings</button>
+  </form>
+  <div class="card">
+    <h3>Connected services</h3>
+    <% integrations.forEach(i => { %>
+      <div class="int"><div><b><%= i.name %></b><div class="muted" style="font-size:13px"><%= i.detail %></div><div class="muted" style="font-size:11px">.env: <%= i.keys %></div></div><span class="badge <%= i.on ? 'ok' : 'warn' %>"><%= i.on ? 'Connected' : 'Test mode' %></span></div>
+    <% }) %>
+    <p class="muted mt16 mb0" style="font-size:13px">Add keys to the <b>.env</b> file and restart the server to connect a service.</p>
+  </div>
+</div>
+<%- include('_bottom') %>

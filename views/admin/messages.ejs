@@ -1,0 +1,12 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Messages</h1></div>
+<p class="muted">Every SMS and email the platform sends. <b>Sent</b> went out through Brevo or MSG91. <b>Test</b> means the key isn't added yet, so the message was saved here instead of being delivered.</p>
+<div class="tabs"><a href="/admin/messages" class="<%= !channel ? 'on' : '' %>">All</a><a href="/admin/messages?channel=sms" class="<%= channel === 'sms' ? 'on' : '' %>">SMS</a><a href="/admin/messages?channel=email" class="<%= channel === 'email' ? 'on' : '' %>">Email</a></div>
+<div class="card flush">
+  <% if (!messages.length) { %><div class="empty">No messages yet.</div><% } else { %>
+  <table class="table"><thead><tr><th>Time</th><th>Type</th><th>To</th><th>Message</th><th>Booking</th><th>Status</th></tr></thead><tbody>
+  <% messages.forEach(m => { %><tr class="click" onclick="window.open('/admin/messages/<%= m.id %>')"><td class="nowrap" style="font-size:13px"><%= m.created_at.slice(5, 16) %></td><td><span class="badge"><%= m.channel.toUpperCase() %></span></td><td style="font-size:13px"><%= m.recipient %></td>
+    <td style="font-size:13px"><%= m.channel === 'email' ? m.subject : m.body %></td><td><% if (m.code) { %><a href="/admin/bookings/<%= m.code %>" onclick="event.stopPropagation()"><%= m.code %></a><% } %></td><td><span class="badge <%= m.status %>"><%= m.status %></span><% if (m.error) { %><div style="font-size:11px;color:var(--danger)"><%= m.error %></div><% } %></td></tr><% }) %>
+  </tbody></table><% } %>
+</div>
+<%- include('_bottom') %>

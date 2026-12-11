@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow"><div class="crumbs"><a href="/">Home</a> / <%= title %></div><div class="prose">
+<h1>Help & FAQ</h1>
+<div class="faq">
+<details open><summary>How do I book a service?</summary><p>Choose your area, pick a service and option, add it to cart, choose a time slot and pay. You'll get a confirmation by SMS and email.</p></details>
+<details><summary>How is the professional chosen?</summary><p>As soon as you pay, we offer the job to a verified professional who has the right skills, works in your area and is free at your time. You'll see their name and rating once they accept.</p></details>
+<details><summary>What is the start code?</summary><p>A 4-digit code shown on your booking page. Share it only when the professional is at your door. It confirms the right person has arrived and starts the service.</p></details>
+<details><summary>Can I cancel or reschedule?</summary><p>Yes. Cancellation is free until <%= s.freeHours %> hours before your slot. After that, a fee of <%= h.rupees(s.cancelFee) %> applies. You can reschedule once from your booking page.</p></details>
+<details><summary>When will I get my refund?</summary><p>Refunds go back to your original payment method and usually arrive in 5–7 working days.</p></details>
+<details><summary>Do I need to provide cleaning material?</summary><p>No. Professionals bring their own equipment and cleaning chemicals unless the service page says otherwise.</p></details>
+<details><summary>What if I'm not happy with the service?</summary><p>Contact us within 48 hours from your booking page or call <%= support.phone %>. We'll arrange a free re-do.</p></details>
+</div>
+</div></div>
+<%- include('../partials/footer') %>

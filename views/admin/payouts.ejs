@@ -1,0 +1,19 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Payouts</h1><div class="row"><a class="btn ghost" href="/admin/payouts.csv">Export CSV</a><form method="post" action="/admin/payouts/generate" onsubmit="return confirm('Create payout statements for all completed jobs not yet paid?')"><button class="btn" <%= due.length ? '' : 'disabled' %>>Create payout statements</button></form></div></div>
+<div class="card flush mb16">
+  <div class="card-head"><h3>Earned, not yet in a statement</h3><span class="muted"><%= h.rupees(due.reduce((s, d) => s + d.net, 0)) %> total</span></div>
+  <% if (!due.length) { %><div class="empty">Nothing due. Completed jobs show up here.</div><% } else { %>
+  <table class="table"><thead><tr><th>Professional</th><th>Bank</th><th>Jobs</th><th>Period</th><th class="right">Service value</th><th class="right">Commission</th><th class="right">To pay</th></tr></thead><tbody>
+  <% due.forEach(d => { %><tr><td><b><%= d.name %></b><div class="muted" style="font-size:12px">+91 <%= d.phone %></div></td><td style="font-size:13px"><%= d.bank_name %> ••<%= d.account_last4 %><br><span class="muted"><%= d.ifsc %></span></td><td><%= d.jobs %></td><td style="font-size:13px"><%= d.first %> to <%= d.last %></td><td class="right"><%= h.rupees(d.gross) %></td><td class="right"><%= h.rupees(d.commission) %></td><td class="right"><b><%= h.rupees(d.net) %></b></td></tr><% }) %>
+  </tbody></table><% } %>
+</div>
+<div class="card flush">
+  <div class="card-head"><h3>Statements</h3></div>
+  <% if (!payouts.length) { %><div class="empty">No statements yet.</div><% } else { %>
+  <table class="table"><thead><tr><th>#</th><th>Professional</th><th>Period</th><th>Jobs</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+  <% payouts.forEach(p => { %><tr><td><%= p.id %></td><td><b><%= p.name %></b><div class="muted" style="font-size:12px"><%= p.bank_name %> ••<%= p.account_last4 %></div></td><td style="font-size:13px"><%= p.period_start %> to <%= p.period_end %></td><td><%= p.jobs %></td><td class="right"><b><%= h.rupees(p.net) %></b></td>
+    <td><span class="badge <%= p.status %>"><%= p.status %></span><% if (p.reference) { %><div class="muted" style="font-size:12px">UTR <%= p.reference %></div><% } %></td>
+    <td class="right"><% if (p.status === 'pending') { %><form method="post" action="/admin/payouts/<%= p.id %>/paid" class="row" style="justify-content:flex-end"><input type="text" name="reference" placeholder="Bank UTR" style="width:150px" required><button class="btn sm">Mark paid</button></form><% } %></td></tr><% }) %>
+  </tbody></table><% } %>
+</div>
+<%- include('_bottom') %>

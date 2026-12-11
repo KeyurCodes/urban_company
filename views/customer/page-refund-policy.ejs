@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow"><div class="crumbs"><a href="/">Home</a> / <%= title %></div><div class="prose">
+<h1>Cancellation & refund policy</h1>
+<h2>Cancelling a booking</h2>
+<ul>
+  <li>Before a professional is assigned: <b>full refund</b>.</li>
+  <li>After assignment, more than <%= s.freeHours %> hours before the slot: <b>full refund</b>.</li>
+  <li>Within <%= s.freeHours %> hours of the slot, or once the professional is on the way: refund minus a <b><%= h.rupees(s.cancelFee) %></b> cancellation fee.</li>
+  <li>After the service has started: no refund. You can raise a complaint from your booking page.</li>
+</ul>
+<h2>If we cancel</h2><p>If we can't find a professional for your slot, you get a full refund or can pick a new time.</p>
+<h2>Rescheduling</h2><p>You can reschedule once, free of charge, until the professional is on the way.</p>
+<h2>Refund timelines</h2><p>Refunds are sent to your original payment method and usually arrive in 5–7 working days.</p>
+</div></div>
+<%- include('../partials/footer') %>

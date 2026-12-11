@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> | <%= brand %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<% if (typeof needsMap !== 'undefined' && needsMap) { %>
+<% if (maps.provider === 'google') { %>
+<script src="https://maps.googleapis.com/maps/api/js?key=<%= maps.googleKey %>&v=weekly"></script>
+<% } else { %>
+<link rel="stylesheet" href="/static/maplibre/maplibre-gl.css">
+<script src="/static/maplibre/maplibre-gl.js"></script>
+<% } %>
+<script>window.MAP_PROVIDER = '<%= maps.provider %>';</script>
+<script src="/static/js/maps.js"></script>
+<% } %>
+<link rel="stylesheet" href="/static/css/app.css">
+<% if (typeof extraCss !== 'undefined') { %><link rel="stylesheet" href="/static/css/<%= extraCss %>.css"><% } %>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316181a'/><text x='16' y='22' font-size='17' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'><%= brand[0] %></text></svg>">
+</head>

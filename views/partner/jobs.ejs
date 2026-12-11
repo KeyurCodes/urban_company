@@ -1,0 +1,13 @@
+<%- include('_top') %>
+<div class="app-top"><h2>My jobs</h2></div>
+<div class="app-body">
+  <% if (!jobs.length) { %><div class="card empty">Jobs you accept will show here.</div><% } %>
+  <% jobs.forEach(j => { %>
+    <a class="card job" href="/partner/jobs/<%= j.code %>">
+      <div class="row between"><span class="when"><%= h.prettyDate(j.service_date) %>, <%= h.prettySlot(j.slot) %></span><span class="badge <%= j.status %>"><%= h.STATUS_LABELS[j.status] %></span></div>
+      <div class="mt8"><%= j.items %></div>
+      <div class="row between muted" style="font-size:13px"><span><%= j.locality %> · <%= j.code %></span><% if (j.worker_earning) { %><b style="color:var(--ok)"><%= h.rupees(j.worker_earning) %></b><% } %></div>
+    </a>
+  <% }) %>
+</div>
+<%- include('_nav') %>

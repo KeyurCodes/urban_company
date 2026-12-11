@@ -1,0 +1,25 @@
+<%- include('_top') %>
+<div class="app-top">
+  <small>Due in next payout</small>
+  <h2 style="font-size:30px"><%= h.rupees(due) %></h2>
+  <small><%= unpaid.length %> completed job<%= unpaid.length === 1 ? '' : 's' %> · paid weekly to <%= worker.bank_name || 'your bank' %> ••<%= worker.account_last4 || '' %></small>
+</div>
+<div class="app-body">
+  <h3>Not yet paid</h3>
+  <% if (!unpaid.length) { %><div class="card empty" style="padding:24px">Nothing pending.</div><% } %>
+  <% unpaid.forEach(b => { %>
+    <div class="card">
+      <div class="row between"><b><%= b.items %></b><b style="color:var(--ok)"><%= h.rupees(b.worker_earning) %></b></div>
+      <div class="muted" style="font-size:13px"><%= b.completed_at %> · <%= b.code %> · service <%= h.rupees(b.item_total) %>, commission <%= h.rupees(b.commission) %></div>
+    </div>
+  <% }) %>
+  <h3 class="mt16">Payouts</h3>
+  <% if (!payouts.length) { %><div class="card empty" style="padding:24px">Your weekly payouts will show here.</div><% } %>
+  <% payouts.forEach(p => { %>
+    <div class="card">
+      <div class="row between"><b><%= h.rupees(p.net) %></b><span class="badge <%= p.status %>"><%= p.status === 'paid' ? 'Paid' : 'Processing' %></span></div>
+      <div class="muted" style="font-size:13px"><%= p.period_start %> to <%= p.period_end %> · <%= p.jobs %> jobs<% if (p.reference) { %> · UTR <%= p.reference %><% } %></div>
+    </div>
+  <% }) %>
+</div>
+<%- include('_nav') %>

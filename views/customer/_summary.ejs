@@ -1,0 +1,5 @@
+<div class="summary-row"><span>Item total</span><span><%= h.rupees(p.itemTotal) %></span></div>
+<% if (p.discount) { %><div class="summary-row green"><span>Coupon discount</span><span>− <%= h.rupees(p.discount) %></span></div><% } %>
+<% if (p.visitFee) { %><div class="summary-row"><span>Visit fee <small>(small order)</small></span><span><%= h.rupees(p.visitFee) %></span></div><% } %>
+<div class="summary-row"><span>Taxes and fees</span><span><%= h.rupees(p.platformFee + p.tax) %></span></div>
+<div class="summary-row total"><span><%= p.totalLabel || "Amount to pay" %></span><span><%= h.rupees(p.total) %></span></div>

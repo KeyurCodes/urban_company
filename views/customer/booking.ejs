@@ -1,0 +1,145 @@
+<%- include('../partials/header', { needsMap: true }) %>
+<%
+  const st = booking.status;
+  const look = {
+    searching: ['warn', 'search', 'Finding the best professional near you', 'This usually takes a few minutes. We\'ll notify you as soon as someone accepts.'],
+    unassigned: ['warn', 'search', 'Finding the best professional near you', 'It\'s taking a little longer than usual. Our team is assigning someone personally.'],
+    assigned: ['info', 'user', 'Your professional is confirmed', 'Share the start code only when they arrive at your door.'],
+    en_route: ['info', 'navigation', booking.worker_name + ' is on the way', 'Keep the start code ready.'],
+    arrived: ['ok', 'pin', booking.worker_name + ' has arrived', 'Share the start code below so they can begin.'],
+    in_progress: ['info', 'broom', 'Service in progress', 'Sit back. We\'ll let you know once it\'s done.'],
+    completed: ['ok', 'check', 'Service completed', booking.rating ? 'Thanks for rating your service.' : 'How was it? Your rating helps other customers.'],
+    cancelled: ['danger', 'x', 'Booking cancelled', booking.refund_amount ? `Refund of ${h.rupees(booking.refund_amount)} initiated to your original payment method.` : ''],
+    pending_payment: ['warn', 'wallet', 'Payment pending', 'Complete the payment to confirm your slot.'],
+  }[st];
+  const colors = { warn: ['var(--warn-soft)', 'var(--warn)'], info: ['var(--info-soft)', 'var(--info)'], ok: ['var(--ok-soft)', 'var(--ok)'], danger: ['var(--danger-soft)', 'var(--danger)'] }[look[0]];
+%>
+<div class="wrap narrow" style="max-width:980px">
+  <div class="crumbs"><a href="/bookings">My bookings</a> / <%= booking.code %></div>
+  <%- include('../partials/flash') %>
+  <% if (isNew) { %><div class="flash success">Payment successful. Your booking is confirmed.</div><% } %>
+  <div class="split">
+    <div class="stack">
+      <div class="card">
+        <div class="status-hero">
+          <div class="status-icon" style="background:<%= colors[0] %>;color:<%= colors[1] %>"><%- icon(look[1], 26) %></div>
+          <div><h2 class="mb0"><%= look[2] %></h2><p class="muted mb0"><%= look[3] %></p></div>
+        </div>
+        <% if (booking.worker_name && !['cancelled'].includes(st)) { %>
+          <div class="divider"></div>
+          <div class="row between wrap-row">
+            <div class="pro">
+              <%- avatar(booking.worker_id, booking.worker_name, booking.worker_photo, 56) %>
+              <div><b><%= booking.worker_name %></b><div class="muted" style="font-size:13px"><span class="stars">★ <%= booking.worker_rating.toFixed(1) %></span> · <%= booking.worker_jobs %> jobs · Verified</div></div>
+            </div>
+            <% if (['assigned','en_route','arrived'].includes(st)) { %><a class="btn ghost sm" href="tel:+91<%= booking.worker_phone %>"><%- icon('phone', 15) %>Call</a><% } %>
+          </div>
+        <% } %>
+        <% if (['assigned','en_route','arrived','searching','unassigned'].includes(st)) { %>
+          <div class="otp-box mt16"><small style="color:#a9bcb7">START CODE · share only when the professional arrives</small><b><%= booking.start_otp %></b></div>
+        <% } %>
+      </div>
+
+      <% if (st === 'completed' && !booking.rating) { %>
+      <div class="card">
+        <h3>Rate your service</h3>
+        <form method="post" action="/bookings/<%= booking.code %>/rate">
+          <div class="rate-stars">
+            <% for (let i = 5; i >= 1; i--) { %><input type="radio" name="rating" id="r<%= i %>" value="<%= i %>" required><label for="r<%= i %>">★</label><% } %>
+          </div>
+          <textarea name="review" class="mt8" placeholder="Tell us what went well or what could be better (optional)"></textarea>
+          <button class="btn mt8">Submit rating</button>
+        </form>
+      </div>
+      <% } else if (booking.rating) { %>
+      <div class="card"><h3>Your rating</h3><span class="stars" style="font-size:20px"><%= '★'.repeat(booking.rating) %><span style="color:#d6d4cd"><%= '★'.repeat(5 - booking.rating) %></span></span><% if (booking.review) { %><p class="mt8 mb0"><%= booking.review %></p><% } %></div>
+      <% } %>
+
+      <% const tracking = ['assigned','en_route','arrived'].includes(st) && booking.worker_name; %>
+      <div class="card">
+        <h3><%= tracking ? 'Live tracking' : 'Service address' %></h3>
+        <p class="mb0"><b><%= booking.house %></b><%= booking.street ? ', ' + booking.street : '' %><br><span class="muted"><%= booking.landmark ? booking.landmark + ', ' : '' %><%= booking.locality %>, <%= booking.city %> <%= booking.pincode %></span></p>
+        <div class="track-card mt16">
+          <div id="map" class="map" style="height:<%= tracking ? 320 : 200 %>px;border:0;border-radius:0"></div>
+          <% if (tracking) { %><div class="track-bar"><span id="track-text" style="font-size:14px">Locating <%= booking.worker_name.split(' ')[0] %>…</span><span id="track-eta" class="badge info"></span></div><% } %>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Booking history</h3>
+        <ul class="timeline">
+          <% events.forEach(e => { %><li><b><%= h.STATUS_LABELS[e.status] || e.status.replace('_', ' ').replace(/^./, c => c.toUpperCase()) %></b><% if (e.note && !['created'].includes(e.status)) { %><div class="muted" style="font-size:13px"><%= e.note %></div><% } %><small><%= e.at %></small></li><% }) %>
+        </ul>
+      </div>
+    </div>
+
+    <aside class="stack sticky">
+      <div class="card">
+        <div class="row between"><h3 class="mb0"><%= booking.cat_name %></h3><span class="badge <%= st %>"><%= h.STATUS_LABELS[st] %></span></div>
+        <p class="mt8"><%- icon('calendar', 16) %> <%= h.prettyDate(booking.service_date) %>, <%= h.prettySlot(booking.slot) %></p>
+        <% items.forEach(i => { %><div class="summary-row"><span><%= i.name %> × <%= i.qty %></span><span><%= h.rupees(i.unit_price * i.qty) %></span></div><% }) %>
+        <div class="divider"></div>
+        <%- include('_summary', { p: { itemTotal: booking.item_total, discount: booking.discount, visitFee: booking.visit_fee, platformFee: booking.platform_fee, tax: booking.tax, total: booking.total, totalLabel: booking.payment_status === 'pending' ? 'Amount to pay' : 'Total paid' } }) %>
+        <p class="muted mt8 mb0" style="font-size:13px">Paid via <%= (booking.payment_ref || '').startsWith('TEST') ? 'test checkout' : 'Razorpay' %> · <%= booking.payment_status %></p>
+        <% if (booking.payment_status !== 'pending') { %><a href="/bookings/<%= booking.code %>/invoice" class="btn ghost block mt16" target="_blank">Download invoice</a><% } %>
+      </div>
+
+      <% if (['searching','assigned','unassigned'].includes(st) && !booking.rescheduled) { %>
+        <a href="/bookings/<%= booking.code %>/reschedule" class="btn ghost block">Reschedule</a>
+      <% } %>
+      <% if (['searching','assigned','unassigned','en_route','arrived'].includes(st)) { %>
+      <details class="card">
+        <summary style="cursor:pointer;font-weight:600;color:var(--danger)">Cancel booking</summary>
+        <form method="post" action="/bookings/<%= booking.code %>/cancel" class="mt16" onsubmit="return confirm('Cancel this booking?')">
+          <p style="font-size:14px">Refund: <b><%= h.rupees(refund) %></b><% if (refund < booking.total) { %> <span class="muted">(<%= h.rupees(booking.total - refund) %> late cancellation fee)</span><% } %></p>
+          <select name="reason"><option>Plans changed</option><option>Booked by mistake</option><option>Found someone else</option><option>Price too high</option><option>Other</option></select>
+          <button class="btn danger block mt8">Cancel booking</button>
+        </form>
+      </details>
+      <% } %>
+      <p class="muted" style="font-size:13px">Need help with this booking? Call <%= support.phone %></p>
+    </aside>
+  </div>
+</div>
+<script>
+  (function () {
+    const home = { lat: <%= booking.lat || 'null' %>, lng: <%= booking.lng || 'null' %> };
+    if (home.lat == null) { document.getElementById('map').style.display = 'none'; return; }
+    const m = HSMap.create(document.getElementById('map'), { lat: home.lat, lng: home.lng, zoom: 15 });
+    m.addMarker({ ...home, kind: 'home', label: 'Your address' });
+    <% if (['assigned','en_route','arrived'].includes(st) && booking.worker_name) { %>
+    const first = '<%= booking.worker_name.split(' ')[0] %>';
+    let pro = null, line = null, fitted = false;
+    async function update() {
+      const r = await fetch('/api/bookings/<%= booking.code %>/track').then(x => x.json()).catch(() => null);
+      if (!r || !r.worker) return;
+      const w = { lat: r.worker.lat, lng: r.worker.lng };
+      if (!pro) pro = m.addMarker({ ...w, kind: 'pro', label: '<%= booking.worker_name %>' }); else pro.setPos(w.lat, w.lng);
+      if (r.status === 'arrived') {
+        if (line) { line.remove(); line = null; }
+        document.getElementById('track-text').innerHTML = `<b>${first} has reached your address</b>`;
+        document.getElementById('track-eta').textContent = 'Arrived';
+      } else {
+        if (!line) line = m.line([w, home]); else line.setPath([w, home]);
+        const verb = r.status === 'en_route' ? 'is on the way' : 'will start towards you before the slot';
+        document.getElementById('track-text').innerHTML = `<b>${first} ${verb}</b> · ${r.distanceKm} km away${r.live ? '' : r.simulated ? '' : ' (approximate)'}`;
+        document.getElementById('track-eta').textContent = r.status === 'en_route' ? `${r.etaMin} min` : 'Assigned';
+      }
+      if (!fitted) { m.fit([w, home]); fitted = true; }
+    }
+    update(); setInterval(update, 4000);
+    <% } %>
+  })();
+  <% if (!['completed','cancelled'].includes(st)) { %>
+  (function poll(last) {
+    setTimeout(async () => {
+      try {
+        const r = await fetch('/api/bookings/<%= booking.code %>/status').then(r => r.json());
+        if (last !== null && r.updated !== last) return location.reload();
+        poll(r.updated);
+      } catch (e) { poll(last); }
+    }, 5000);
+  })(null);
+  <% } %>
+</script>
+<%- include('../partials/footer') %>

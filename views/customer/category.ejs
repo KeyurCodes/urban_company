@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="crumbs"><a href="/">Home</a> / <%= category.name %></div>
+  <%- include('../partials/flash') %>
+  <div class="row between wrap-row mb16">
+    <div><h1 class="mb0"><%= category.name %></h1><p class="muted mb0"><%= category.tagline %></p></div>
+    <div class="row wrap-row"><% categories.filter(c => c.id !== category.id).forEach(c => { %><a class="btn ghost sm" href="/c/<%= c.slug %>"><%= c.name %></a><% }) %></div>
+  </div>
+  <% if (!area) { %><div class="flash info">Select your area on the <a href="/#location">home page</a> to check availability.</div><% } %>
+  <div class="grid g3">
+    <% services.forEach(s => { %><%- include('_svc-card', { s, catSlug: category.slug }) %><% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

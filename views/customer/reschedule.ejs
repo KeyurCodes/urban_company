@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow">
+  <div class="crumbs"><a href="/bookings/<%= booking.code %>">Booking <%= booking.code %></a> / Reschedule</div>
+  <%- include('../partials/flash') %>
+  <div class="card">
+    <h2>Pick a new time</h2>
+    <p class="muted">Currently <%= h.prettyDate(booking.service_date) %>, <%= h.prettySlot(booking.slot) %>. You can reschedule once, free of charge.</p>
+    <form method="post">
+      <% slots.forEach(d => { %>
+        <h4 class="mt16"><%= d.label %></h4>
+        <div class="checks">
+          <% d.slots.forEach(s => { %><label class="check" style="<%= s.available ? '' : 'opacity:.4' %>"><input type="radio" name="slot_pick" value="<%= d.date %>|<%= s.time %>" <%= s.available ? '' : 'disabled' %> required> <%= s.label %></label><% }) %>
+        </div>
+      <% }) %>
+            <button class="btn mt24">Confirm new time</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

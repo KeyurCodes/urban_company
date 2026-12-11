@@ -1,0 +1,8 @@
+<a class="svc-card" href="/s/<%= s.slug %>">
+  <div class="svc-thumb tone-<%= catSlug %>"><img src="<%= h.serviceImage(s, catSlug) %>" alt="<%= s.name %>" loading="lazy"></div>
+  <div class="svc-body">
+    <h4><%= s.name %></h4>
+    <div class="svc-meta"><% if (s.rating_count) { %><span class="stars">★ <%= s.rating.toFixed(1) %></span><span>(<%= s.rating_count.toLocaleString('en-IN') %>)</span><% } %><span><%- icon('clock', 14) %> <%= s.duration_min >= 60 ? (s.duration_min / 60) + ' hr' + (s.duration_min > 60 ? 's' : '') : s.duration_min + ' min' %></span></div>
+    <div class="from">Starts at <span class="price"><%= h.rupees(s.from) %></span></div>
+  </div>
+</a>

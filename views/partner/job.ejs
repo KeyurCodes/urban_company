@@ -1,0 +1,84 @@
+<%- include('_top', { needsMap: true }) %>
+<%
+  const order = ['assigned','en_route','arrived','in_progress','completed'];
+  const idx = order.indexOf(job.status);
+  const nav = job.lat ? `https://www.openstreetmap.org/directions?to=${job.lat}%2C${job.lng}` : '#';
+  const gmaps = job.lat ? `https://www.google.com/maps/dir/?api=1&destination=${job.lat},${job.lng}` : '#';
+%>
+<div class="app-top">
+  <div class="row between"><a href="/partner/home" style="color:#fff"><%- icon('arrowLeft') %></a><small><%= job.code %></small></div>
+  <h2 class="mt8"><%= job.items %></h2>
+  <small><%= h.prettyDate(job.service_date) %>, <%= h.prettySlot(job.slot) %> · about <%= job.duration_min >= 60 ? Math.round(job.duration_min / 6) / 10 + ' hrs' : job.duration_min + ' min' %></small>
+</div>
+<div class="app-body">
+  <%- include('../partials/flash') %>
+  <% if (idx >= 0) { %><div class="steps"><% order.forEach((s, i) => { %><div class="<%= i <= idx ? 'done' : '' %>"></div><% }) %></div><% } %>
+
+  <div class="card">
+    <div class="row between"><b><%= job.customer_name || 'Customer' %></b><span class="badge <%= job.status %>"><%= h.STATUS_LABELS[job.status] %></span></div>
+    <p class="mt8 mb0"><%= job.house %><%= job.street ? ', ' + job.street : '' %><br><span class="muted"><%= job.landmark ? job.landmark + ', ' : '' %><%= job.locality %> <%= job.pincode %></span></p>
+    <% if (job.notes) { %><div class="flash info mb0" style="margin-top:12px">Note: <%= job.notes %></div><% } %>
+    <div id="map" class="map mt16" style="height:180px"></div>
+    <div class="grid g2 mt8"><a class="btn ghost sm" href="<%= gmaps %>" target="_blank"><%- icon('navigation', 15) %>Google Maps</a><a class="btn ghost sm" href="<%= nav %>" target="_blank"><%- icon('map', 15) %>OpenStreetMap</a></div>
+  </div>
+
+  <div class="card">
+    <h3>Work</h3>
+    <% items.forEach(i => { %><div class="summary-row"><span><%= i.name %></span><span>× <%= i.qty %></span></div><% }) %>
+    <div class="divider"></div>
+    <div class="summary-row"><span>Service value</span><span><%= h.rupees(job.item_total) %></span></div>
+    <div class="summary-row total"><span>You earn</span><span style="color:var(--ok)"><%= h.rupees(earning) %></span></div>
+  </div>
+
+  <% if (job.status === 'assigned') { %>
+    <form method="post" action="/partner/jobs/<%= job.code %>/enroute"><button class="btn block lg"><%- icon('navigation', 18) %>I'm on my way</button></form>
+  <% } %>
+  <% if (job.status === 'en_route') { %>
+    <form method="post" action="/partner/jobs/<%= job.code %>/arrived"><button class="btn block lg"><%- icon('pin', 18) %>I've arrived</button></form>
+  <% } %>
+  <% if (['assigned','en_route','arrived'].includes(job.status)) { %>
+    <div class="card mt16">
+      <h3>Start the job</h3>
+      <p class="muted" style="font-size:14px">Ask the customer for the 4-digit start code shown in their booking.</p>
+      <form method="post" action="/partner/jobs/<%= job.code %>/start">
+        <input class="otp-input" type="text" name="otp" maxlength="4" inputmode="numeric" required placeholder="····">
+        <button class="btn block lg mt8">Verify and start</button>
+      </form>
+    </div>
+  <% } %>
+  <% if (job.status === 'in_progress') { %>
+    <div class="card">
+      <h3>Finish the job</h3>
+      <form method="post" action="/partner/jobs/<%= job.code %>/complete" enctype="multipart/form-data">
+        <div class="field"><label>After-work photos (optional, up to 4)</label><input type="file" name="photos" accept="image/*" multiple capture="environment"></div>
+        <button class="btn block lg" onclick="return confirm('Mark this job as completed?')"><%- icon('check', 18) %>Mark as completed</button>
+      </form>
+    </div>
+  <% } %>
+  <% if (job.status === 'assigned') { %>
+    <details class="card mt16"><summary style="cursor:pointer;color:var(--danger);font-weight:600">Can't do this job?</summary>
+      <form method="post" action="/partner/jobs/<%= job.code %>/drop" class="mt16" onsubmit="return confirm('Release this job? It will go to another partner.')">
+        <select name="reason"><option>Not feeling well</option><option>Emergency at home</option><option>Too far</option><option>Other</option></select>
+        <button class="btn danger block mt8">Release job</button>
+      </form>
+    </details>
+  <% } %>
+  <% if (job.status === 'completed') { %>
+    <div class="card"><b style="color:var(--ok)"><%- icon('check') %> Completed <%= job.completed_at %></b><% if (job.rating) { %><p class="mb0 mt8">Customer rating: <span class="stars"><%= '★'.repeat(job.rating) %></span><%= job.review ? ' — "' + job.review + '"' : '' %></p><% } %></div>
+  <% } %>
+</div>
+<script>
+(function () {
+  const home = { lat: <%= job.lat || 'null' %>, lng: <%= job.lng || 'null' %> };
+  if (home.lat == null) { document.getElementById('map').style.display = 'none'; return; }
+  const m = HSMap.create(document.getElementById('map'), { lat: home.lat, lng: home.lng, zoom: 15 });
+  m.addMarker({ ...home, kind: 'home', label: 'Customer' });
+  <% if (['assigned','en_route'].includes(job.status)) { %>
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {
+    const me = { lat: p.coords.latitude, lng: p.coords.longitude };
+    m.addMarker({ ...me, kind: 'pro', label: 'You' }); m.line([me, home]); m.fit([me, home]);
+  }, () => {}, { timeout: 10000 });
+  <% } %>
+})();
+</script>
+<%- include('_nav') %>

@@ -1,0 +1,79 @@
+<%- include('../partials/head') %>
+<body>
+<header class="site-header"><div class="wrap"><a href="/partner" class="logo"><span class="logo-mark"><%= brand[0] %></span><%= brand %> <span class="muted" style="font-weight:500;font-size:15px">Partner</span></a><nav class="nav-links"><a href="/partner/login">Already registered? Log in</a></nav></div></header>
+<div class="wrap narrow">
+  <h1 class="mt24">Partner registration</h1>
+  <p class="muted">Takes about 5 minutes. Keep your Aadhaar and bank details ready.</p>
+  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+  <form method="post" enctype="multipart/form-data" class="stack">
+    <div class="card">
+      <h3>Personal details</h3>
+      <div class="grid g2">
+        <div class="field"><label>Full name (as on Aadhaar)</label><input type="text" name="name" value="<%= form.name || '' %>" required></div>
+        <div class="field"><label>Mobile number</label><input type="tel" name="phone" maxlength="10" pattern="[0-9]{10}" value="<%= form.phone || '' %>" required></div>
+        <div class="field"><label>Email <span class="muted">(optional)</span></label><input type="email" name="email" value="<%= form.email || '' %>"></div>
+        <div class="field"><label>Date of birth</label><input type="date" name="dob" value="<%= form.dob || '' %>"></div>
+        <div class="field"><label>Gender</label><select name="gender"><option value="">Select</option><% ['Female','Male','Other'].forEach(g => { %><option <%= form.gender === g ? 'selected' : '' %>><%= g %></option><% }) %></select></div>
+        <div class="field"><label>Languages you speak</label><input type="text" name="languages" placeholder="Gujarati, Hindi" value="<%= form.languages || '' %>"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Work details</h3>
+      <div class="field"><label>Type of work you do</label><div class="checks">
+        <% categories.forEach(c => { %><label class="check"><input type="checkbox" name="skills" value="<%= c.slug %>" <%= [].concat(form.skills || []).includes(c.slug) ? 'checked' : '' %>><%= c.name %></label><% }) %>
+      </div></div>
+      <div class="grid g2">
+        <div class="field"><label>Years of experience</label><input type="number" name="experience_years" min="0" max="40" value="<%= form.experience_years || 0 %>"></div>
+        <div class="field"><label>Where do you live?</label><select name="home_pincode" id="home_pin" required><option value="">Select your area</option><% [...new Set(areas.map(a => a.city))].forEach(city => { %><optgroup label="<%= city %>"><% areas.filter(a => a.city === city).forEach(a => { %><option value="<%= a.pincode %>" data-city="<%= city %>" <%= form.home_pincode === a.pincode ? 'selected' : '' %>><%= a.locality %>, <%= city %> · <%= a.pincode %></option><% }) %></optgroup><% }) %></select></div>
+      </div>
+      <div class="field"><label>Areas where you can work</label>
+        <p class="muted" id="pick-home" style="font-size:13px">Choose where you live first.</p>
+        <% [...new Set(areas.map(a => a.city))].forEach(city => { %>
+          <div class="checks city-group hidden" data-city="<%= city %>">
+            <% areas.filter(a => a.city === city).forEach(a => { %><label class="check"><input type="checkbox" name="pincodes" value="<%= a.pincode %>" <%= [].concat(form.pincodes || []).includes(a.pincode) ? 'checked' : '' %>><%= a.locality %> <span class="muted"><%= a.pincode %></span></label><% }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Identity and bank</h3>
+      <div class="grid g2">
+        <div class="field"><label>Aadhaar (last 4 digits only)</label><input type="text" name="aadhaar_last4" maxlength="4" pattern="[0-9]{4}" value="<%= form.aadhaar_last4 || '' %>" required><div class="hint">We never store your full Aadhaar number.</div></div>
+        <div class="field"><label>PAN <span class="muted">(optional)</span></label><input type="text" name="pan" maxlength="10" style="text-transform:uppercase" value="<%= form.pan || '' %>"></div>
+        <div class="field"><label>Bank name</label><input type="text" name="bank_name" value="<%= form.bank_name || '' %>" required></div>
+        <div class="field"><label>IFSC code</label><input type="text" name="ifsc" maxlength="11" style="text-transform:uppercase" value="<%= form.ifsc || '' %>" required></div>
+        <div class="field"><label>Account number</label><input type="text" name="account_number" inputmode="numeric" required><div class="hint">Only the last 4 digits are shown to our team.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Documents</h3>
+      <p class="muted" style="font-size:13px">JPG, PNG or PDF, up to 5 MB each.</p>
+      <div class="grid g2">
+        <div class="field"><label>Your photo (selfie)</label><input type="file" name="photo" accept="image/*" required></div>
+        <div class="field"><label>Aadhaar card</label><input type="file" name="aadhaar_file" accept="image/*,.pdf" required></div>
+        <div class="field"><label>PAN card <span class="muted">(optional)</span></label><input type="file" name="pan_file" accept="image/*,.pdf"></div>
+        <div class="field"><label>Police verification <span class="muted">(optional)</span></label><input type="file" name="police_file" accept="image/*,.pdf"></div>
+      </div>
+      <label class="check mt8"><input type="checkbox" name="agree" value="1" required>I confirm these details are correct and agree to the partner terms.</label>
+    </div>
+    <button class="btn lg">Submit application</button>
+  </form>
+</div>
+<script>
+(function () {
+  const sel = document.getElementById('home_pin');
+  function sync() {
+    const o = sel.selectedOptions[0], city = o && o.dataset.city;
+    document.getElementById('pick-home').classList.toggle('hidden', Boolean(city));
+    document.querySelectorAll('.city-group').forEach(g => {
+      const on = g.dataset.city === city;
+      g.classList.toggle('hidden', !on);
+      if (!on) g.querySelectorAll('input').forEach(i => (i.checked = false));
+    });
+    const own = document.querySelector(`input[name=pincodes][value="${sel.value}"]`);
+    if (own && !document.querySelector('.city-group:not(.hidden) input:checked')) own.checked = true;
+  }
+  sel.addEventListener('change', sync); sync();
+})();
+</script>
+<%- include('../partials/footer') %>

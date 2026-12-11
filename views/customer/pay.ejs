@@ -1,0 +1,88 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="pay-wrap">
+    <div>
+      <%- include('../partials/flash') %>
+      <% if (order) { %>
+        <div class="card">
+          <h2>Complete your payment</h2>
+          <p class="muted">You'll pay securely through Razorpay using UPI, card, net banking or wallet.</p>
+          <button class="btn lg" id="rzp">Pay <%= h.rupees(booking.total) %></button>
+          <% if (integrations.razorpayTest) { %>
+          <div class="flash info mt16 mb0">Razorpay test mode: use UPI ID <b>success@razorpay</b>, or card <b>4111 1111 1111 1111</b> with any future expiry and any CVV.</div>
+          <% } %>
+          <div class="secure"><%- icon('shield', 16) %>Payments are processed by Razorpay. We never see your card details.</div>
+        </div>
+        <form id="verify" method="post" action="/pay/<%= booking.code %>/verify">
+          <input type="hidden" name="razorpay_order_id"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature">
+        </form>
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+        <script>
+          const rzp = new Razorpay({
+            key: '<%= razorpayKey %>', order_id: '<%= order.id %>', amount: <%= booking.total * 100 %>, currency: 'INR',
+            name: '<%= brand %>', description: 'Booking <%= booking.code %>',
+            prefill: { name: '<%= customer.name || '' %>', email: '<%= customer.email || '' %>', contact: '<%= customer.phone %>' },
+            theme: { color: '#0f6b5f' },
+            handler: r => {
+              const f = document.getElementById('verify');
+              f.razorpay_order_id.value = r.razorpay_order_id; f.razorpay_payment_id.value = r.razorpay_payment_id; f.razorpay_signature.value = r.razorpay_signature;
+              f.submit();
+            },
+          });
+          document.getElementById('rzp').onclick = () => rzp.open();
+        </script>
+      <% } else { %>
+        <div class="card flush">
+          <div class="card-head"><h3>Choose payment method</h3><span class="badge test">Test mode</span></div>
+          <div class="pay-shell">
+            <div class="pay-tabs">
+              <button type="button" class="pay-tab active" data-m="upi"><%- icon('phone', 16) %>UPI</button>
+              <button type="button" class="pay-tab" data-m="card"><%- icon('wallet', 16) %>Card</button>
+              <button type="button" class="pay-tab" data-m="netbanking"><%- icon('grid', 16) %>Net banking</button>
+            </div>
+            <form class="pay-panel" method="post" action="/pay/<%= booking.code %>/test" id="payform">
+              <input type="hidden" name="method" value="upi" id="method">
+              <input type="hidden" name="result" value="success" id="result">
+              <div data-p="upi">
+                <label>Pay using any UPI app</label>
+                <div class="upi-apps"><div class="upi-app active">GPay</div><div class="upi-app">PhonePe</div><div class="upi-app">Paytm</div><div class="upi-app">BHIM</div></div>
+                <div class="field"><label>Or enter UPI ID</label><input type="text" placeholder="name@okaxis" value="success@upi"></div>
+              </div>
+              <div data-p="card" class="hidden">
+                <div class="field"><label>Card number</label><input type="text" value="4111 1111 1111 1111" inputmode="numeric"></div>
+                <div class="grid g2"><div class="field"><label>Expiry</label><input type="text" value="12/29"></div><div class="field"><label>CVV</label><input type="password" value="123"></div></div>
+              </div>
+              <div data-p="netbanking" class="hidden">
+                <div class="field"><label>Select your bank</label><select><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option></select></div>
+              </div>
+              <button class="btn lg block mt8">Pay <%= h.rupees(booking.total) %></button>
+              <div class="row between mt16">
+                <div class="secure mt0"><%- icon('shield', 16) %>Test checkout — no money is charged.</div>
+                <button type="button" class="link" id="fail" style="font-size:12px;font-weight:500">Simulate a failed payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <script>
+          document.querySelectorAll('.pay-tab').forEach(t => t.onclick = () => {
+            document.querySelectorAll('.pay-tab').forEach(x => x.classList.toggle('active', x === t));
+            document.querySelectorAll('[data-p]').forEach(p => p.classList.toggle('hidden', p.dataset.p !== t.dataset.m));
+            document.getElementById('method').value = t.dataset.m;
+          });
+          document.querySelectorAll('.upi-app').forEach(a => a.onclick = () => document.querySelectorAll('.upi-app').forEach(x => x.classList.toggle('active', x === a)));
+          document.getElementById('fail').onclick = () => { document.getElementById('result').value = 'fail'; document.getElementById('payform').submit(); };
+        </script>
+      <% } %>
+    </div>
+    <aside>
+      <div class="card">
+        <div class="row between"><h3 class="mb0">Order <%= booking.code %></h3></div>
+        <p class="muted mt8" style="font-size:14px"><%= h.prettyDate(booking.service_date) %>, <%= h.prettySlot(booking.slot) %></p>
+        <% items.forEach(i => { %><div class="summary-row"><span><%= i.name %> × <%= i.qty %></span><span><%= h.rupees(i.unit_price * i.qty) %></span></div><% }) %>
+        <div class="divider"></div>
+        <%- include('_summary', { p: { itemTotal: booking.item_total, discount: booking.discount, visitFee: booking.visit_fee, platformFee: booking.platform_fee, tax: booking.tax, total: booking.total, minOrder: 0 } }) %>
+      </div>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/footer') %>

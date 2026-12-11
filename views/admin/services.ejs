@@ -1,0 +1,11 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Services & prices</h1><a class="btn" href="/admin/services/new">Add service</a></div>
+<% categories.forEach(c => { %>
+<div class="card flush mb16">
+  <div class="card-head"><h3><%= c.name %></h3><a href="/admin/services/new?category=<%= c.id %>">+ Add to <%= c.name %></a></div>
+  <table class="table"><tbody>
+    <% c.services.forEach(s => { %><tr class="click" onclick="location='/admin/services/<%= s.id %>'"><td style="width:34%"><div class="row" style="gap:12px"><div class="opt-img sm"><img src="<%= h.serviceImage(s, c.slug) %>" alt="" loading="lazy"></div><div><b><%= s.name %></b><% if (!s.active) { %> <span class="badge">Hidden</span><% } %></div></div></td><td style="font-size:13px"><%= s.prices %></td><td><%= s.duration_min %> min</td><td><%= s.rating_count ? '★ ' + s.rating.toFixed(1) : '' %></td><td class="right"><%= s.bookings_count %> booked</td></tr><% }) %>
+  </tbody></table>
+</div>
+<% }) %>
+<%- include('_bottom') %>

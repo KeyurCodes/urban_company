@@ -1,0 +1,25 @@
+<nav class="bottom-nav">
+  <a href="/partner/home" class="<%= path === '/partner/home' ? 'on' : '' %>"><%- icon('home', 20) %>Home</a>
+  <a href="/partner/jobs" class="<%= path.startsWith('/partner/jobs') ? 'on' : '' %>"><%- icon('list', 20) %>Jobs</a>
+  <a href="/partner/earnings" class="<%= path === '/partner/earnings' ? 'on' : '' %>"><%- icon('wallet', 20) %>Earnings</a>
+  <a href="/partner/profile" class="<%= path === '/partner/profile' ? 'on' : '' %>"><%- icon('user', 20) %>Profile</a>
+</nav>
+</div>
+<% if (worker && worker.status === 'approved' && worker.online) { %>
+<script>
+// Share live GPS while online so the nearest jobs reach you and customers can track you.
+(function () {
+  if (!navigator.geolocation) return;
+  let last = 0;
+  const send = p => {
+    if (Date.now() - last < 15000) return;
+    last = Date.now();
+    fetch('/partner/api/location', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude }) }).catch(() => {});
+    const el = document.getElementById('gps-state'); if (el) el.textContent = 'Location shared';
+  };
+  navigator.geolocation.watchPosition(send, () => { const el = document.getElementById('gps-state'); if (el) el.textContent = 'Turn on location so customers can track you'; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+})();
+</script>
+<% } %>
+</body>
+</html>

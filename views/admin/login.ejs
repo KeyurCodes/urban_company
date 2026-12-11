@@ -1,0 +1,15 @@
+<%- include('../partials/head', { extraCss: 'admin' }) %>
+<body class="admin">
+<div style="max-width:380px;margin:80px auto;padding:0 20px">
+  <div class="logo" style="justify-content:center;margin-bottom:20px"><span class="logo-mark"><%= brand[0] %></span><%= brand %> Ops</div>
+  <div class="card">
+    <h2>Sign in</h2>
+    <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+    <form method="post">
+      <div class="field"><label>Email</label><input type="email" name="email" value="<%= email %>" required autofocus></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required></div>
+      <button class="btn block">Sign in</button>
+    </form>
+  </div>
+</div>
+</body></html>

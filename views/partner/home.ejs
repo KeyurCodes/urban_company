@@ -1,0 +1,98 @@
+<%- include('_top') %>
+<div class="app-top">
+  <div class="row between">
+    <div class="row" style="gap:12px"><a href="/partner/profile"><%- avatar(worker.id, worker.name, worker.photo, 44, true) %></a><div><small>Hello,</small><h2><%= worker.name.split(' ')[0] %></h2></div></div>
+    <% if (worker.status === 'approved') { %>
+    <form method="post" action="/partner/online" class="row" style="gap:10px">
+      <small><%= worker.online ? 'Online' : 'Offline' %></small>
+      <input type="hidden" name="online" value="<%= worker.online ? 0 : 1 %>">
+      <button class="switch <%= worker.online ? 'on' : '' %>" aria-label="Go <%= worker.online ? 'offline' : 'online' %>"></button>
+    </form>
+    <% } %>
+  </div>
+  <% if (worker.status === 'approved') { %>
+  <div class="kpis">
+    <div class="kpi"><b><%= h.rupees(stats.earned) %></b><span>Today · <%= stats.jobs %> job<%= stats.jobs === 1 ? '' : 's' %></span></div>
+    <div class="kpi"><b><%= h.rupees(week.earned) %></b><span>Last 7 days · <%= week.jobs %> jobs</span></div>
+  </div>
+  <% } %>
+</div>
+<div class="app-body">
+  <%- include('../partials/flash') %>
+  <% if (worker.status === 'pending') { %>
+    <div class="card"><h3><%- icon('clock') %> Application under review</h3><p class="mb0">We're verifying your documents. This usually takes up to 48 hours. You'll get an SMS once you're approved.</p></div>
+  <% } else if (worker.status === 'rejected') { %>
+    <div class="card"><h3 style="color:var(--danger)">Application not approved</h3><p><%= worker.reject_reason %></p><p class="mb0 muted">Contact partner support to re-submit your documents.</p></div>
+  <% } else if (worker.status === 'suspended') { %>
+    <div class="card"><h3 style="color:var(--danger)">Account on hold</h3><p class="mb0">Please contact partner support.</p></div>
+  <% } else { %>
+    <% if (!worker.online) { %>
+      <div class="card toggle-card"><div><b>You're offline</b><div class="muted" style="font-size:13px">Go online to start receiving jobs.</div></div><%- icon('power', 24) %></div>
+    <% } else { %>
+      <div class="card toggle-card" id="waiting"><div><b>Looking for jobs near you</b><div class="muted" style="font-size:13px">Keep this screen open. New jobs pop up here.</div><div class="muted" style="font-size:12px" id="gps-state">Checking location…</div></div><span class="dot on"></span></div>
+    <% } %>
+    <h3 class="mt16">Upcoming jobs</h3>
+    <% if (!active.length) { %><div class="card empty" style="padding:24px">No upcoming jobs right now.</div><% } %>
+    <% active.forEach(j => { %>
+      <a class="card job" href="/partner/jobs/<%= j.code %>">
+        <div class="row between"><span class="when"><%= j.service_date === today ? 'Today' : h.prettyDate(j.service_date) %>, <%= h.prettySlot(j.slot) %></span><span class="badge <%= j.status %>"><%= h.STATUS_LABELS[j.status] %></span></div>
+        <div class="mt8"><%= j.items %></div>
+        <div class="muted" style="font-size:13px"><%- icon('pin', 14) %> <%= j.locality %>, <%= j.pincode %></div>
+      </a>
+    <% }) %>
+  <% } %>
+</div>
+
+<div class="offer-sheet hidden" id="offer">
+  <div class="offer-card">
+    <div class="row between">
+      <div><span class="badge ok">New job</span><h2 class="mt8 mb0" id="o-items"></h2></div>
+      <div class="ring" id="o-ring"><span id="o-secs">60</span></div>
+    </div>
+    <div class="mt16 stack">
+      <div class="row"><%- icon('calendar') %><span id="o-when"></span></div>
+      <div class="row"><%- icon('pin') %><span id="o-area"></span></div>
+      <div class="row"><%- icon('clock') %><span id="o-dur"></span></div>
+    </div>
+    <div class="mt16"><small>You earn</small><div class="earn" id="o-earn"></div></div>
+    <div class="grid g2 mt16">
+      <form method="post" id="o-decline"><button class="btn ghost block lg">Decline</button></form>
+      <form method="post" id="o-accept"><button class="btn block lg">Accept</button></form>
+    </div>
+  </div>
+</div>
+
+<% if (worker.status === 'approved' && worker.online) { %>
+<script>
+(function () {
+  let shown = null, timer = null;
+  const $ = id => document.getElementById(id);
+  function beep() {
+    try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.frequency.value = 1175; }, 180); setTimeout(() => { o.stop(); c.close(); }, 420); } catch (e) {}
+  }
+  function show(o) {
+    shown = o.id;
+    $('o-items').textContent = o.items; $('o-when').textContent = o.when; $('o-area').textContent = o.area + (o.distance !== null ? ` · ${o.distance} km away` : '');
+    $('o-dur').textContent = `About ${o.duration >= 60 ? Math.round(o.duration / 6) / 10 + (o.duration === 60 ? ' hour' : ' hours') : o.duration + ' minutes'}`;
+    $('o-earn').textContent = o.earning;
+    $('o-accept').action = `/partner/offers/${o.id}/accept`; $('o-decline').action = `/partner/offers/${o.id}/decline`;
+    $('offer').classList.remove('hidden');
+    let left = o.secondsLeft; const total = <%= offerTimeout %>;
+    clearInterval(timer);
+    const tick = () => { $('o-secs').textContent = left; $('o-ring').style.setProperty('--p', (left / total * 100) + '%'); if (left-- <= 0) { clearInterval(timer); $('offer').classList.add('hidden'); shown = null; } };
+    tick(); timer = setInterval(tick, 1000);
+    beep(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  async function poll() {
+    try {
+      const { offer } = await fetch('/partner/api/offer').then(r => r.json());
+      if (offer && offer.id !== shown) show(offer);
+      if (!offer && shown) { $('offer').classList.add('hidden'); shown = null; clearInterval(timer); }
+    } catch (e) {}
+    setTimeout(poll, 4000);
+  }
+  poll();
+})();
+</script>
+<% } %>
+<%- include('_nav') %>

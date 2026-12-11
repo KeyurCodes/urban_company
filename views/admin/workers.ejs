@@ -1,0 +1,26 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Professionals</h1><a class="btn ghost" href="/partner/register" target="_blank">Open partner sign-up</a></div>
+<div class="tabs">
+  <a href="/admin/workers" class="<%= !status ? 'on' : '' %>">All</a>
+  <% ['pending','approved','suspended','rejected'].forEach(s => { %><a href="/admin/workers?status=<%= s %>" class="<%= status === s ? 'on' : '' %>"><%= s[0].toUpperCase() + s.slice(1) %><span class="n"><%= counts[s] || 0 %></span></a><% }) %>
+</div>
+<div class="card flush">
+  <% if (!workers.length) { %><div class="empty">Nobody here.</div><% } else { %>
+  <table class="table">
+    <thead><tr><th>Name</th><th>Skills</th><th>Areas</th><th>Rating</th><th>Jobs</th><th class="right">Due</th><th>Status</th></tr></thead>
+    <tbody>
+    <% workers.forEach(w => { %>
+      <tr class="click" onclick="location='/admin/workers/<%= w.id %>'">
+        <td><div class="row" style="gap:10px"><%- avatar(w.id, w.name, w.photo, 36) %><div><span class="dot <%= w.online ? 'on' : '' %>"></span> <b><%= w.name %></b><div class="muted" style="font-size:12px">+91 <%= w.phone %></div></div></div></td>
+        <td style="font-size:13px"><%= w.skills.split(',').map(s => (categories.find(c => c.slug === s) || {}).name).join(', ') %></td>
+        <td style="font-size:13px"><%= w.pincodes.split(',').join(', ') %></td>
+        <td><%= w.rating_count ? '★ ' + w.rating.toFixed(1) : '—' %></td>
+        <td><%= w.jobs_done %><% if (w.active_jobs) { %> <small class="muted">(<%= w.active_jobs %> active)</small><% } %></td>
+        <td class="right"><%= h.rupees(w.due) %></td>
+        <td><span class="badge <%= w.status %>"><%= w.status %></span></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table><% } %>
+</div>
+<%- include('_bottom') %>

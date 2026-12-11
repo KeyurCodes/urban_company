@@ -1,0 +1,23 @@
+<%- include('../partials/head', { extraCss: 'partner' }) %>
+<body class="partner">
+<div class="app" style="padding-bottom:0">
+  <div class="app-top"><a href="/partner" class="logo" style="color:#fff!important"><span class="logo-mark" style="background:#fff;color:#10201d"><%= brand[0] %></span><%= brand %> Partner</a></div>
+  <div class="app-login">
+    <h2>Partner login</h2>
+    <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+    <form method="post" action="/partner/login">
+      <% if (step === 'phone') { %>
+        <div class="field"><label>Registered mobile number</label><input type="tel" name="phone" maxlength="10" pattern="[0-9]{10}" value="<%= phone %>" required autofocus></div>
+        <button class="btn block lg">Send code</button>
+      <% } else { %>
+        <p class="muted">Code sent to +91 <%= phone %>. <a href="/partner/login">Change</a></p>
+        <% if (testOtp) { %><div class="testcode">SMS is not connected yet, so here is your code: <b><%= testOtp %></b></div><% } %>
+        <input type="hidden" name="phone" value="<%= phone %>">
+        <div class="field"><input class="otp-input" type="text" name="code" maxlength="4" inputmode="numeric" required autofocus></div>
+        <button class="btn block lg">Log in</button>
+      <% } %>
+    </form>
+    <p class="muted mt24">New here? <a href="/partner/register">Register as a partner</a></p>
+  </div>
+</div>
+</body></html>

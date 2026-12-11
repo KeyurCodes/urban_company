@@ -1,0 +1,26 @@
+<%- include('../partials/head') %>
+<body style="background:#eee">
+<div class="no-print" style="text-align:center;padding:14px"><button class="btn" onclick="print()">Print / Save as PDF</button></div>
+<div class="invoice">
+  <div class="row between" style="align-items:flex-start">
+    <div><div class="logo"><span class="logo-mark"><%= brand[0] %></span><%= brand %></div><p class="muted mt8" style="font-size:13px"><%= support.email %> · <%= support.phone %></p></div>
+    <div class="right"><h2 class="mb0">Tax Invoice</h2><p class="muted mb0">Invoice no. INV-<%= booking.code %><br>Date: <%= (booking.completed_at || booking.paid_at || booking.created_at).slice(0, 10) %></p></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid g2">
+    <div><small>BILLED TO</small><p class="mb0"><b><%= customerRow.name || 'Customer' %></b><br>+91 <%= customerRow.phone %><% if (customerRow.email) { %><br><%= customerRow.email %><% } %></p></div>
+    <div><small>SERVICE ADDRESS</small><p class="mb0"><%= booking.house %><%= booking.street ? ', ' + booking.street : '' %><br><%= booking.locality %>, <%= booking.city %> <%= booking.pincode %></p></div>
+  </div>
+  <table class="table mt24">
+    <thead><tr><th>Service</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead>
+    <tbody>
+      <% items.forEach(i => { %><tr><td><%= i.name %></td><td class="right"><%= i.qty %></td><td class="right"><%= h.rupees(i.unit_price) %></td><td class="right"><%= h.rupees(i.unit_price * i.qty) %></td></tr><% }) %>
+    </tbody>
+  </table>
+  <div style="max-width:320px;margin-left:auto" class="mt16">
+    <%- include('_summary', { p: { itemTotal: booking.item_total, discount: booking.discount, visitFee: booking.visit_fee, platformFee: booking.platform_fee, tax: booking.tax, total: booking.total, totalLabel: booking.payment_status === 'pending' ? 'Amount to pay' : 'Total paid' } }) %>
+    <% if (booking.refund_amount) { %><div class="summary-row green"><span>Refunded</span><span>− <%= h.rupees(booking.refund_amount) %></span></div><% } %>
+  </div>
+  <p class="muted mt24" style="font-size:12px">Booking <%= booking.code %> · <%= h.prettyDate(booking.service_date) %>, <%= h.prettySlot(booking.slot) %><% if (booking.worker_name) { %> · Service by <%= booking.worker_name %><% } %> · Payment ref <%= booking.payment_ref %>. This is a computer-generated invoice.</p>
+</div>
+</body></html>

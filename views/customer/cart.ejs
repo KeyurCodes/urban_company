@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1 class="mt24">Your cart</h1>
+  <%- include('../partials/flash') %>
+  <% if (!cart.items.length) { %>
+    <div class="card empty"><p>Your cart is empty.</p><a class="btn" href="/">Browse services</a></div>
+  <% } else { %>
+  <div class="split">
+    <div class="card flush">
+      <% cart.items.forEach(i => { %>
+      <div class="option" style="padding:16px 18px">
+        <div class="row" style="gap:12px"><div class="opt-img sm"><img src="<%= h.variantImageById(i.variantId) %>" alt=""></div><div><b><%= i.name %></b><div class="muted" style="font-size:13px"><%= h.rupees(i.price) %> each</div></div></div>
+        <div class="row">
+          <form method="post" action="/cart/qty"><input type="hidden" name="variant_id" value="<%= i.variantId %>"><input type="hidden" name="delta" value="-1"><button class="btn ghost sm" aria-label="Remove one">−</button></form>
+          <b><%= i.qty %></b>
+          <form method="post" action="/cart/qty"><input type="hidden" name="variant_id" value="<%= i.variantId %>"><input type="hidden" name="delta" value="1"><button class="btn ghost sm" aria-label="Add one" <%= i.qty >= 5 ? 'disabled' : '' %>>+</button></form>
+          <span class="price nowrap" style="min-width:80px;text-align:right"><%= h.rupees(i.price * i.qty) %></span>
+        </div>
+      </div>
+      <% }) %>
+      <div style="padding:14px 18px;background:#fbfbfa"><a href="/s/<%= cart.items[0].slug %>">+ Add more services</a></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h3>Coupons and offers</h3>
+        <% if (cart.coupon) { %>
+          <form method="post" action="/cart/coupon" class="row between"><span><span class="code"><%= cart.coupon %></span> <span class="green" style="color:var(--ok);font-size:14px">applied, you save <%= h.rupees(priced.discount) %></span></span><input type="hidden" name="remove" value="1"><button class="link">Remove</button></form>
+        <% } else { %>
+          <% coupons.forEach(c => { %>
+            <div class="coupon-row">
+              <div><span class="code"><%= c.code %></span><div class="muted mt8" style="font-size:13px"><%= c.description %></div>
+                <% if (c.short) { %><div style="font-size:12px;color:var(--warn);margin-top:2px">Add <%= h.rupees(c.short) %> more to use this</div><% } %></div>
+              <form method="post" action="/cart/coupon"><input type="hidden" name="code" value="<%= c.code %>"><button class="btn ghost sm" <%= c.short ? 'disabled' : '' %>>Apply</button></form>
+            </div>
+          <% }) %>
+          <form method="post" action="/cart/coupon" class="row mt8"><input type="text" name="code" placeholder="Have a code? Enter it" style="text-transform:uppercase"><button class="btn ghost">Apply</button></form>
+        <% } %>
+      </div>
+      <div class="card mt16">
+        <h3>Payment summary</h3>
+        <%- include('_summary', { p: priced }) %>
+        <a href="/checkout" class="btn block lg mt16">Continue to book</a>
+      </div>
+    </aside>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

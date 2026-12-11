@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1 class="mt24"><%= q ? `Results for "${q}"` : 'Search' %></h1>
+  <% if (!services.length) { %>
+    <div class="card empty">No services match "<%= q %>". Try "cleaning", "kitchen" or "dishwashing".</div>
+  <% } else { %>
+    <div class="grid g3"><% services.forEach(s => { %><%- include('_svc-card', { s, catSlug: s.cat_slug }) %><% }) %></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

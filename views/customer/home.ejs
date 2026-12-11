@@ -1,0 +1,134 @@
+<%- include('../partials/header') %>
+<section class="hero">
+  <div class="wrap">
+    <%- include('../partials/flash') %>
+    <div class="hero-grid">
+      <div>
+        <h1>Home cleaning and household help, booked in 60 seconds</h1>
+        <p class="lead">Background-checked professionals for deep cleaning, kitchens, bathrooms, dishwashing and everyday chores. Fixed prices, no haggling, pay online.</p>
+        <form class="pin-form" method="post" action="/location" id="location">
+          <select name="pincode" required onchange="this.form.submit()">
+            <option value="">Select your area</option>
+            <% Object.entries(cities).forEach(([city, list]) => { %><optgroup label="<%= city %>"><% list.forEach(a => { %><option value="<%= a.pincode %>" <%= area && area.pincode === a.pincode ? 'selected' : '' %>><%= a.locality %>, <%= city %> · <%= a.pincode %></option><% }) %></optgroup><% }) %>
+          </select>
+          <button class="btn ghost" type="button" id="locate" title="Use my current location"><%- icon('navigation', 16) %>Locate me</button>
+        </form>
+        <form method="post" action="/location" id="geo-form" class="hidden"><input name="lat"><input name="lng"></form>
+        <p class="muted mt8 mb0" style="font-size:13px">Now serving <%= Object.keys(cities).join(', ') %>.</p>
+        <div class="trust">
+          <div><%- icon('shield', 20) %><span><b>Verified</b> professionals</span></div>
+          <div><%- icon('star', 20) %><span><b>4.7</b> average rating</span></div>
+          <div><%- icon('rupee', 20) %><span><b>Fixed</b> upfront prices</span></div>
+        </div>
+      </div>
+      <% if (area) { %>
+      <div class="live-card">
+        <div id="live-map" class="map" style="height:330px;border:0;border-radius:0"></div>
+        <div class="live-overlay">
+          <span class="dot on"></span>
+          <div><b><%= near.count %> professional<%= near.count === 1 ? '' : 's' %> online near <%= area.locality %></b><div class="muted" style="font-size:13px"><%= near.count ? (near.nearestKm < 1 ? 'Nearest is under 1 km away' : `Nearest is about ${near.nearestKm} km away`) : 'More professionals come online through the day' %></div></div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const m = HSMap.create(document.getElementById('live-map'), { lat: <%= area.lat %>, lng: <%= area.lng %>, zoom: 13 });
+          m.addMarker({ lat: <%= area.lat %>, lng: <%= area.lng %>, kind: 'home', label: '<%= area.locality %>' });
+          const markers = [];
+          async function refresh() {
+            const r = await fetch('/api/nearby?lat=<%= area.lat %>&lng=<%= area.lng %>').then(x => x.json()).catch(() => null);
+            if (!r) return;
+            markers.splice(0).forEach(x => x.remove());
+            r.pros.forEach(p => markers.push(m.addMarker({ lat: p.lat, lng: p.lng, kind: 'dot' })));
+          }
+          refresh(); setInterval(refresh, 15000);
+        })();
+      </script>
+      <% } else { %>
+      <div class="hero-art">
+        <div class="glow"></div>
+        <div class="ticket">
+          <div class="row between"><b>Full Home Deep Cleaning</b><span class="badge ok">Assigned</span></div>
+          <div class="muted mt8" style="font-size:13px">2 BHK · Tomorrow, 10:00 AM</div>
+          <div class="pro mt16"><div class="avatar">MP</div><div><b>Meena P.</b><div class="muted" style="font-size:13px"><span class="stars">★ 4.8</span> · 640 jobs</div></div></div>
+        </div>
+        <div class="ticket">
+          <div class="row between"><b>Start code</b><span class="muted" style="font-size:13px">Share on arrival</span></div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:8px;margin-top:6px">4 8 2 7</div>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<% if (coupons.length) { %>
+<section class="section" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="section-head"><h2 class="mb0">Offers for you</h2></div>
+    <div class="grid g3">
+      <% coupons.forEach(c => { %>
+      <div class="offer">
+        <div class="offer-big"><%= c.kind === 'pct' ? c.value + '% off' : h.rupees(c.value) + ' off' %></div>
+        <div class="muted" style="font-size:13px"><%= c.description || '' %></div>
+        <div class="row between mt8"><span class="code"><%= c.code %></span><small class="muted"><%= c.first_only ? 'First booking' : c.min_order ? 'On orders above ' + h.rupees(c.min_order) : 'On any order' %></small></div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2 class="mb0">What do you need help with?</h2></div>
+    <div class="grid g3">
+      <% categories.forEach(c => { %>
+      <a class="cat-card" href="/c/<%= c.slug %>">
+        <div class="cat-icon tone-<%= c.slug %>"><%- icon(c.icon === 'home' ? 'broom' : c.icon, 26) %></div>
+        <div><h3 class="mb0"><%= c.name %></h3><div class="muted" style="font-size:14px"><%= c.tagline %></div></div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2 class="mb0">Most booked</h2></div>
+    <div class="grid g3">
+      <% popular.forEach(s => { %><%- include('_svc-card', { s, catSlug: s.cat_slug }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="grid g4 how mt16">
+      <div class="step"><b>1</b><h4>Pick a service</h4><p class="muted mb0">Choose what you need and your home size. Prices are fixed.</p></div>
+      <div class="step"><b>2</b><h4>Choose a time</h4><p class="muted mb0">Book a slot from today up to a week ahead.</p></div>
+      <div class="step"><b>3</b><h4>Pay securely</h4><p class="muted mb0">UPI, cards or net banking. Full refund if we can't serve you.</p></div>
+      <div class="step"><b>4</b><h4>Relax</h4><p class="muted mb0">A verified professional arrives. Share the start code and you're set.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="band">
+      <div><h2 class="mb0">Are you a cleaning or household professional?</h2><p class="mb0 mt8">Get regular jobs near your home, weekly payments to your bank and free training.</p></div>
+      <a class="btn lg" style="background:#fff;color:#10201d" href="/partner">Join as a partner</a>
+    </div>
+  </div>
+</section>
+<script>
+document.getElementById('locate').onclick = function () {
+  if (!navigator.geolocation) return alert('Location is not available in this browser.');
+  this.disabled = true; this.textContent = 'Locating…';
+  navigator.geolocation.getCurrentPosition(p => {
+    const f = document.getElementById('geo-form');
+    f.lat.value = p.coords.latitude; f.lng.value = p.coords.longitude; f.submit();
+  }, () => { this.disabled = false; this.textContent = 'Locate me'; alert('Could not get your location. Please choose your area from the list.'); }, { timeout: 10000 });
+};
+</script>
+<%- include('../partials/footer') %>

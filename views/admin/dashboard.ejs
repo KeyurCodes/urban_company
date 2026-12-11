@@ -1,0 +1,42 @@
+<%- include('_top', { needsMap: true }) %>
+<div class="page-head"><h1>Dashboard</h1><span class="muted"><%= h.prettyDate(h.todayISO()) %></span></div>
+<div class="grid g4">
+  <div class="stat"><span>Bookings today</span><b><%= stats.todayBookings %></b><small class="muted"><%= stats.activeNow %> in progress now</small></div>
+  <div class="stat <%= stats.unassigned ? 'alert' : '' %>"><span>Need assignment</span><b><%= stats.unassigned %></b><small class="muted"><%= stats.searching %> being matched</small></div>
+  <div class="stat"><span>Professionals online</span><b><%= stats.online %> <small class="muted" style="font-size:14px">/ <%= stats.approved %></small></b><small class="muted"><%= stats.pendingApprovals %> waiting approval</small></div>
+  <div class="stat"><span>Revenue (7 days)</span><b><%= h.rupees(money.commission + money.fees) %></b><small class="muted">GMV <%= h.rupees(money.gmv) %> · <%= money.jobs %> jobs</small></div>
+</div>
+<div class="split mt16" style="grid-template-columns: 1fr 1fr">
+  <div class="card">
+    <h3>Paid bookings, last 7 days</h3>
+    <% const max = Math.max(1, ...days.map(d => d.n)); %>
+    <div class="bars"><% days.forEach(d => { %><div class="b"><em><%= d.n %></em><div class="bar" style="height:<%= Math.round(d.n / max * 100) %>%"></div><small class="muted"><%= d.label %></small></div><% }) %></div>
+  </div>
+  <div class="card flush">
+    <div class="card-head"><h3>Today's map</h3><small class="muted"><span style="color:#0f6b5f">●</span> today's bookings <span style="color:#f2a93b">●</span> online <span style="color:#999">●</span> offline</small></div>
+    <div id="map" class="map" style="border:0;border-radius:0;height:230px"></div>
+  </div>
+</div>
+<div class="split mt16" style="grid-template-columns: 1fr 1fr">
+  <div class="card flush">
+    <div class="card-head"><h3>Needs attention</h3><a href="/admin/bookings?status=unassigned">View all</a></div>
+    <% if (!attention.length) { %><div class="empty">All bookings are assigned.</div><% } else { %>
+    <table class="table"><tbody>
+      <% attention.forEach(b => { %><tr class="click" onclick="location='/admin/bookings/<%= b.code %>'"><td><b><%= b.code %></b><div class="muted" style="font-size:13px"><%= b.items %> · <%= b.locality %></div></td><td><%= h.prettyDate(b.service_date) %><br><small class="muted"><%= h.prettySlot(b.slot) %></small></td><td class="right"><span class="badge <%= b.status %>"><%= h.STATUS_LABELS[b.status] %></span></td></tr><% }) %>
+    </tbody></table><% } %>
+  </div>
+  <div class="card flush">
+    <div class="card-head"><h3>Recent bookings</h3><a href="/admin/bookings">All bookings</a></div>
+    <% if (!recent.length) { %><div class="empty">No bookings yet.</div><% } else { %>
+    <table class="table"><tbody>
+      <% recent.forEach(b => { %><tr class="click" onclick="location='/admin/bookings/<%= b.code %>'"><td><b><%= b.code %></b><div class="muted" style="font-size:13px"><%= b.customer || 'Customer' %> → <%= b.worker || '—' %></div></td><td class="right"><span class="badge <%= b.status %>"><%= h.STATUS_LABELS[b.status] %></span><div class="price mt8" style="font-size:13px"><%= h.rupees(b.total) %></div></td></tr><% }) %>
+    </tbody></table><% } %>
+  </div>
+</div>
+<script>
+  HSMap.show(document.getElementById('map'), [
+    ...<%- JSON.stringify(mapBookings) %>.map(b => ({ lat: b.lat, lng: b.lng, kind: 'home', label: `<b>${b.code}</b><br>${b.status} · ${b.slot}` })),
+    ...<%- JSON.stringify(mapWorkers) %>.map(w => ({ lat: w.lat, lng: w.lng, kind: 'pro', color: w.online ? '#f2a93b' : '#9a9a9a', label: `${w.name}${w.online ? ' (online' + (w.live ? ', live GPS' : '') + ')' : ' (offline)'}` })),
+  ], { zoom: 11 });
+</script>
+<%- include('_bottom') %>

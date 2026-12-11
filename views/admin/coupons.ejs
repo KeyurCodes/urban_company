@@ -1,0 +1,22 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Coupons</h1></div>
+<div class="split" style="grid-template-columns: 1fr 340px">
+  <div class="card flush">
+    <% if (!coupons.length) { %><div class="empty">No coupons yet.</div><% } else { %>
+    <table class="table"><thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Used</th><th>Status</th><th></th></tr></thead><tbody>
+    <% coupons.forEach(c => { %><tr><td><b><%= c.code %></b><div class="muted" style="font-size:12px"><%= c.description %></div></td><td><%= c.kind === 'pct' ? c.value + '%' + (c.max_discount ? ' up to ' + h.rupees(c.max_discount) : '') : h.rupees(c.value) %></td><td><%= h.rupees(c.min_order) %><% if (c.first_only) { %><div class="muted" style="font-size:12px">First booking only</div><% } %></td><td><%= c.uses %><%= c.max_uses ? ' / ' + c.max_uses : '' %></td><td><span class="badge <%= c.active ? 'ok' : '' %>"><%= c.active ? 'Active' : 'Off' %></span></td>
+      <td class="right"><form method="post" action="/admin/coupons/<%= c.code %>/toggle"><button class="btn ghost sm"><%= c.active ? 'Turn off' : 'Turn on' %></button></form></td></tr><% }) %>
+    </tbody></table><% } %>
+  </div>
+  <form class="card" method="post">
+    <h3>Create coupon</h3>
+    <div class="field"><label>Code</label><input type="text" name="code" style="text-transform:uppercase" required></div>
+    <div class="grid g2"><div class="field"><label>Type</label><select name="kind"><option value="flat">Flat Rs</option><option value="pct">Percent</option></select></div><div class="field"><label>Value</label><input type="number" name="value" min="1" required></div></div>
+    <div class="grid g2"><div class="field"><label>Max discount</label><input type="number" name="max_discount" min="0"></div><div class="field"><label>Min order</label><input type="number" name="min_order" min="0" value="0"></div></div>
+    <div class="field"><label>Usage limit</label><input type="number" name="max_uses" min="0" placeholder="No limit"></div>
+    <div class="field"><label>Description (shown to customers)</label><input type="text" name="description"></div>
+    <label class="check mb16"><input type="checkbox" name="first_only" value="1">Only for a customer's first booking</label>
+    <button class="btn block">Save coupon</button>
+  </form>
+</div>
+<%- include('_bottom') %>

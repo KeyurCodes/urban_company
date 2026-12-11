@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow">
+  <h1 class="mt24">My account</h1>
+  <%- include('../partials/flash') %>
+  <div class="card">
+    <h3>Profile</h3>
+    <form method="post" class="grid g2">
+      <div class="field mb0"><label>Name</label><input type="text" name="name" value="<%= customer.name || '' %>"></div>
+      <div class="field mb0"><label>Email</label><input type="email" name="email" value="<%= customer.email || '' %>"></div>
+      <div><p class="muted mb0">Mobile: +91 <%= customer.phone %></p></div>
+      <div class="right"><button class="btn">Save</button></div>
+    </form>
+  </div>
+  <div class="card mt16">
+    <h3>Saved addresses</h3>
+    <% if (!addresses.length) { %><p class="muted mb0">Addresses you use at checkout are saved here.</p><% } %>
+    <% addresses.forEach(a => { %>
+      <div class="option"><div><b><%= a.house %></b><%= a.street ? ', ' + a.street : '' %><div class="muted" style="font-size:13px"><%= a.locality %> <%= a.pincode %></div></div>
+      <form method="post" action="/account/address/<%= a.id %>/delete"><button class="btn danger sm">Remove</button></form></div>
+    <% }) %>
+  </div>
+  <div class="row mt16"><a class="btn ghost" href="/bookings">My bookings</a><a class="btn ghost" href="/logout"><%- icon('logout', 16) %>Log out</a></div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,22 @@
+<%- include('head') %>
+<body>
+<% if (!integrations.razorpay || integrations.razorpayTest) { %>
+<div class="topstrip">Beta launch · Payments run in test mode, no real money is charged</div>
+<% } %>
+<header class="site-header">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="logo-mark"><%= brand[0] %></span><%= brand %></a>
+    <a class="loc-pill" href="/#location"><%- icon('pin', 15) %><span><%= (typeof area !== 'undefined' && area) ? area.locality + ', ' + area.city : 'Choose your area' %></span></a>
+    <form class="header-search" action="/search"><%- icon('search', 16) %><input type="search" name="q" placeholder="Search for a service" value="<%= typeof q !== 'undefined' ? q : '' %>"></form>
+    <nav class="nav-links">
+      <a href="/bookings"><%- icon('calendar') %><span class="lbl">Bookings</span></a>
+      <a href="/cart"><%- icon('cart') %><span class="lbl">Cart</span><% if (cartCount) { %><span class="cart-count"><%= cartCount %></span><% } %></a>
+      <% if (customer) { %>
+        <a href="/account"><%- icon('user') %><span class="lbl"><%= customer.name ? customer.name.split(' ')[0] : 'Account' %></span></a>
+      <% } else { %>
+        <a href="/login"><%- icon('user') %><span class="lbl">Log in</span></a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main>

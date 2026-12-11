@@ -1,0 +1,34 @@
+/* Partner app: phone-first layout */
+body.partner { background: #eceae4; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 76px; box-shadow: 0 0 40px rgba(0,0,0,.06); }
+.app-top { background: #10201d; color: #fff; padding: 16px 18px 18px; }
+.app-top .row { color: #fff; }
+.app-top small { color: #a9c5be; }
+.app-top h2 { color: #fff; margin: 0; font-size: 19px; }
+.app-body { padding: 16px; }
+.app-body .card { padding: 16px; margin-bottom: 12px; }
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40; }
+.bottom-nav a { padding: 9px 0 10px; text-align: center; font-size: 11px; color: var(--ink-3); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 500; }
+.bottom-nav a.on { color: var(--brand); }
+.toggle-card { display: flex; justify-content: space-between; align-items: center; }
+.switch { position: relative; width: 58px; height: 32px; border-radius: 99px; background: #c9c8c2; border: 0; cursor: pointer; transition: background .2s; flex-shrink: 0; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.switch.on { background: #22a35a; }
+.switch.on::after { left: 29px; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.kpi { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 12px; }
+.kpi b { display: block; font-size: 20px; color: #fff; }
+.kpi span { font-size: 12px; color: #a9c5be; }
+.job { display: block; color: inherit !important; text-decoration: none !important; }
+.job .when { font-weight: 700; }
+.offer-sheet { position: fixed; inset: 0; background: rgba(10,15,14,.55); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.offer-card { background: #fff; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0; padding: 22px 20px 26px; animation: up .25s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: conic-gradient(var(--brand) var(--p, 100%), #e6e5df 0); position: relative; }
+.ring::before { content: ''; position: absolute; inset: 6px; background: #fff; border-radius: 50%; }
+.ring span { position: relative; }
+.earn { font-size: 28px; font-weight: 800; color: var(--ok); }
+.steps { display: flex; gap: 6px; margin: 6px 0 14px; }
+.steps div { flex: 1; height: 4px; border-radius: 4px; background: #dedcd5; }
+.steps div.done { background: var(--brand); }
+.app-login { max-width: 420px; margin: 0 auto; padding: 40px 20px; }

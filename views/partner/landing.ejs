@@ -1,0 +1,27 @@
+<%- include('../partials/head') %>
+<body>
+<header class="site-header"><div class="wrap"><a href="/partner" class="logo"><span class="logo-mark"><%= brand[0] %></span><%= brand %> <span class="muted" style="font-weight:500;font-size:15px">Partner</span></a><nav class="nav-links"><a href="/partner/login">Log in</a><a class="btn sm" style="color:#fff" href="/partner/register">Register</a></nav></div></header>
+<section class="hero"><div class="wrap"><div class="hero-grid">
+  <div>
+    <h1>Earn more with regular jobs near your home</h1>
+    <p class="lead">Join <%= brand %> as a cleaning or household professional. Choose your days, get jobs in your area, and get paid every week straight to your bank.</p>
+    <div class="row mt24"><a class="btn lg" href="/partner/register">Register now</a><a class="btn ghost lg" href="/partner/login">I'm already a partner</a></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3><%- icon('wallet') %> Weekly payments</h3><p class="muted mb0">Earnings sent to your bank every week, with a clear statement.</p></div>
+    <div class="card"><h3><%- icon('pin') %> Jobs near you</h3><p class="muted mb0">Only get jobs in the areas you choose.</p></div>
+    <div class="card"><h3><%- icon('calendar') %> Your schedule</h3><p class="muted mb0">Go online when you want to work. Offline when you don't.</p></div>
+    <div class="card"><h3><%- icon('shield') %> Training & support</h3><p class="muted mb0">Free training and a support team for every job.</p></div>
+  </div>
+</div></div></section>
+<section class="section"><div class="wrap">
+  <h2>What you need to register</h2>
+  <div class="grid g4 how mt16">
+    <div class="step"><b>1</b><h4>Mobile number</h4><p class="muted mb0">For login and job alerts.</p></div>
+    <div class="step"><b>2</b><h4>Aadhaar & photo</h4><p class="muted mb0">Clear photo of your Aadhaar and a selfie.</p></div>
+    <div class="step"><b>3</b><h4>Bank account</h4><p class="muted mb0">For your weekly payments.</p></div>
+    <div class="step"><b>4</b><h4>Police verification</h4><p class="muted mb0">If you have it. We can help you apply.</p></div>
+  </div>
+  <p class="muted mt16">We currently take partners for: <%= categories.map(c => c.name).join(', ') %>.</p>
+</div></section>
+<%- include('../partials/footer') %>

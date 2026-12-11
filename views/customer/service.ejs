@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="crumbs"><a href="/">Home</a> / <a href="/c/<%= service.cat_slug %>"><%= service.cat_name %></a> / <%= service.name %></div>
+  <%- include('../partials/flash') %>
+  <div class="svc-hero">
+    <div>
+      <div class="svc-banner tone-<%= service.cat_slug %>"><img src="<%= h.serviceImage(service, service.cat_slug) %>" alt="<%= service.name %>"></div>
+      <h1><%= service.name %></h1>
+      <div class="svc-meta" style="font-size:14px">
+        <% if (service.rating_count) { %><span class="stars">★ <%= service.rating.toFixed(1) %></span><span><%= service.rating_count.toLocaleString('en-IN') %> ratings</span><% } %>
+        <span><%- icon('clock', 15) %> About <%= service.duration_min >= 60 ? (service.duration_min / 60) + (service.duration_min === 60 ? ' hour' : ' hours') : service.duration_min + ' minutes' %></span>
+        <span><%= service.bookings_count.toLocaleString('en-IN') %>+ bookings</span>
+      </div>
+      <p class="mt16"><%= service.description %></p>
+
+      <div class="grid g2 mt24">
+        <div class="card"><h3>What's included</h3><ul class="ul-check yes"><% (service.includes || '').split('|').filter(Boolean).forEach(i => { %><li><%- icon('check', 16) %><%= i %></li><% }) %></ul></div>
+        <div class="card"><h3>Not included</h3><ul class="ul-check no"><% (service.excludes || '').split('|').filter(Boolean).forEach(i => { %><li><%- icon('x', 16) %><%= i %></li><% }) %></ul></div>
+      </div>
+
+      <div class="card mt24">
+        <h3>Why book with us</h3>
+        <div class="grid g3">
+          <div><b><%- icon('shield') %> Verified pros</b><p class="muted mb0" style="font-size:14px">ID and police verification before the first job.</p></div>
+          <div><b><%- icon('rupee') %> Fixed prices</b><p class="muted mb0" style="font-size:14px">The price you see is the price you pay.</p></div>
+          <div><b><%- icon('star') %> Re-work guarantee</b><p class="muted mb0" style="font-size:14px">Not happy? We'll redo it free within 48 hours.</p></div>
+        </div>
+      </div>
+
+      <div class="card mt24">
+        <h3>Customer reviews</h3>
+        <% if (!reviews.length) { %><p class="muted mb0">Reviews from completed bookings will show here.</p><% } %>
+        <% reviews.forEach(r => { %>
+          <div class="review"><div class="row between"><b><%= r.name || 'Customer' %></b><span class="stars">★ <%= r.rating %></span></div><% if (r.review) { %><p class="mb0 mt8"><%= r.review %></p><% } %><small><%= r.completed_at.slice(0, 10) %></small></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <aside class="sticky">
+      <div class="card">
+        <h3>Choose an option</h3>
+        <% variants.forEach(v => { %>
+          <div class="option has-img">
+            <div class="opt-img"><img src="<%= h.variantImage(v, service, service.cat_slug) %>" alt="<%= service.name %>, <%= v.label %>" loading="lazy"><% if (!v.image) { %><span><%= v.label %></span><% } %></div>
+            <div class="grow"><b><%= v.label %></b><div class="price"><%= h.rupees(v.price) %></div></div>
+            <form method="post" action="/cart/add"><input type="hidden" name="variant_id" value="<%= v.id %>"><button class="btn ghost sm">Add</button></form>
+          </div>
+        <% }) %>
+        <% if (cartCount) { %><a href="/cart" class="btn block mt16">View cart (<%= cartCount %>)</a><% } %>
+      </div>
+      <% if (coupons.length) { %>
+      <div class="card mt16">
+        <h3>Offers</h3>
+        <% coupons.forEach(c => { %><div class="coupon-row"><div><span class="code"><%= c.code %></span><div class="muted mt8" style="font-size:13px"><%= c.description %></div></div></div><% }) %>
+        <p class="muted mb0 mt8" style="font-size:12px">Apply in your cart.</p>
+      </div>
+      <% } %>
+      <% if (related.length) { %>
+      <div class="card mt16">
+        <h3>People also book</h3>
+        <% related.forEach(r => { %><div class="option"><a href="/s/<%= r.slug %>"><%= r.name %></a><span class="muted nowrap">from <%= h.rupees(r.from) %></span></div><% }) %>
+      </div>
+      <% } %>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/footer') %>

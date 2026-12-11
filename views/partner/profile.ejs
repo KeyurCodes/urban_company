@@ -1,0 +1,32 @@
+<%- include('_top') %>
+<div class="app-top">
+  <div class="pro"><%- avatar(worker.id, worker.name, worker.photo, 64, true) %><div><h2><%= worker.name %></h2><small>+91 <%= worker.phone %> · <span class="stars">★ <%= (worker.rating || 0).toFixed(1) %></span> · <%= worker.jobs_done %> jobs</small></div></div>
+</div>
+<div class="app-body">
+  <%- include('../partials/flash') %>
+  <div class="card">
+    <h3>Status</h3>
+    <span class="badge <%= worker.status %>"><%= worker.status[0].toUpperCase() + worker.status.slice(1) %></span>
+    <p class="muted mt8 mb0" style="font-size:13px">Skills: <%= worker.skills.split(',').map(s => (categories.find(c => c.slug === s) || {}).name).join(', ') %></p>
+  </div>
+  <form method="post" action="/partner/profile/photo" enctype="multipart/form-data" class="card">
+    <h3>Profile photo</h3>
+    <p class="muted" style="font-size:13px">Customers see this photo when you're assigned to their booking. Use a clear photo of your face.</p>
+    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+    <button class="btn block mt8">Upload new photo</button>
+  </form>
+  <form method="post" class="card">
+    <h3>Work areas</h3>
+    <% [...new Set(areas.map(a => a.city))].forEach(city => { %><div class="muted mt8" style="font-size:12px;font-weight:600"><%= city %></div><div class="checks"><% areas.filter(a => a.city === city).forEach(a => { %><label class="check"><input type="checkbox" name="pincodes" value="<%= a.pincode %>" <%= worker.pincodes.split(',').includes(a.pincode) ? 'checked' : '' %>><%= a.locality %></label><% }) %></div><% }) %>
+    <div class="field mt16"><label>Languages</label><input type="text" name="languages" value="<%= worker.languages || '' %>"></div>
+    <div class="field"><label>Email</label><input type="email" name="email" value="<%= worker.email || '' %>"></div>
+    <button class="btn block">Save</button>
+  </form>
+  <div class="card">
+    <h3>Bank</h3>
+    <p class="mb0"><%= worker.bank_name || '—' %> ••<%= worker.account_last4 || '' %><br><span class="muted">IFSC <%= worker.ifsc || '—' %></span></p>
+    <p class="muted mt8 mb0" style="font-size:13px">To change bank details, contact partner support.</p>
+  </div>
+  <a class="btn ghost block" href="/partner/logout"><%- icon('logout', 16) %>Log out</a>
+</div>
+<%- include('_nav') %>

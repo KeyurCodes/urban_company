@@ -1,0 +1,9 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Customers</h1><form class="filters mb0" style="margin:0"><input type="search" name="q" placeholder="Name, phone or email" value="<%= q %>"><button class="btn ghost">Search</button></form></div>
+<div class="card flush">
+  <% if (!customers.length) { %><div class="empty">No customers yet.</div><% } else { %>
+  <table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Bookings</th><th class="right">Spent</th><th>Last booking</th><th>Joined</th></tr></thead><tbody>
+  <% customers.forEach(c => { %><tr class="click" onclick="location='/admin/bookings?q=<%= c.phone %>'"><td><b><%= c.name || '—' %></b></td><td>+91 <%= c.phone %></td><td><%= c.email || '—' %></td><td><%= c.bookings %></td><td class="right"><%= h.rupees(c.spent) %></td><td><%= c.last ? h.prettyDate(c.last) : '—' %></td><td><%= c.created_at.slice(0, 10) %></td></tr><% }) %>
+  </tbody></table><% } %>
+</div>
+<%- include('_bottom') %>

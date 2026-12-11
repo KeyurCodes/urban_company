@@ -1,0 +1,22 @@
+<%- include('../partials/head', { extraCss: 'admin', needsMap: typeof needsMap !== 'undefined' && needsMap }) %>
+<body class="admin">
+<div class="shell">
+  <aside class="side">
+    <a href="/admin" class="logo"><span class="logo-mark"><%= brand[0] %></span><%= brand %> <span style="font-weight:500;font-size:13px;color:#8fb0a8">Ops</span></a>
+    <a href="/admin" class="<%= section === 'dashboard' ? 'on' : '' %>"><%- icon('grid') %>Dashboard</a>
+    <a href="/admin/bookings" class="<%= section === 'bookings' ? 'on' : '' %>"><%- icon('calendar') %>Bookings<% if (badges.unassigned) { %><span class="count"><%= badges.unassigned %></span><% } %></a>
+    <a href="/admin/workers" class="<%= section === 'workers' ? 'on' : '' %>"><%- icon('users') %>Professionals<% if (badges.approvals) { %><span class="count amber"><%= badges.approvals %></span><% } %></a>
+    <a href="/admin/customers" class="<%= section === 'customers' ? 'on' : '' %>"><%- icon('user') %>Customers</a>
+    <small>Business</small>
+    <a href="/admin/services" class="<%= section === 'services' ? 'on' : '' %>"><%- icon('box') %>Services & prices</a>
+    <a href="/admin/areas" class="<%= section === 'areas' ? 'on' : '' %>"><%- icon('map') %>Service areas</a>
+    <a href="/admin/coupons" class="<%= section === 'coupons' ? 'on' : '' %>"><%- icon('tag') %>Coupons</a>
+    <a href="/admin/payouts" class="<%= section.startsWith('payouts') ? 'on' : '' %>"><%- icon('wallet') %>Payouts</a>
+    <small>System</small>
+    <a href="/admin/messages" class="<%= section === 'messages' ? 'on' : '' %>"><%- icon('mail') %>Messages</a>
+    <a href="/admin/settings" class="<%= section === 'settings' ? 'on' : '' %>"><%- icon('settings') %>Settings</a>
+    <a href="/" target="_blank"><%- icon('home') %>Open website</a>
+    <a href="/admin/logout"><%- icon('logout') %>Log out</a>
+  </aside>
+  <main class="main">
+  <%- include('../partials/flash') %>

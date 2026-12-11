@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow">
+  <h1 class="mt24">My bookings</h1>
+  <%- include('../partials/flash') %>
+  <% const list = (rows) => rows.map(b => `
+    <a class="card row between" style="text-decoration:none;color:inherit;margin-bottom:10px" href="/bookings/${b.code}">
+      <div><b>${b.items}</b><div class="muted" style="font-size:13px">${h.prettyDate(b.service_date)}, ${h.prettySlot(b.slot)} · ${b.code}</div></div>
+      <div class="right"><span class="badge ${b.status}">${h.STATUS_LABELS[b.status]}</span><div class="price mt8">${h.rupees(b.total)}</div></div>
+    </a>`).join(''); %>
+  <h3 class="mt24">Upcoming</h3>
+  <% if (!upcoming.length) { %><div class="card empty">No upcoming bookings. <a href="/">Book a service</a></div><% } else { %><%- list(upcoming) %><% } %>
+  <h3 class="mt24">Past</h3>
+  <% if (!past.length) { %><div class="card empty">Completed and cancelled bookings will show here.</div><% } else { %><%- list(past) %><% } %>
+</div>
+<%- include('../partials/footer') %>

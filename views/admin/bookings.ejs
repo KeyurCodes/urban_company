@@ -1,0 +1,33 @@
+<%- include('_top') %>
+<div class="page-head"><h1>Bookings</h1></div>
+<div class="tabs">
+  <a href="/admin/bookings" class="<%= !filter.status ? 'on' : '' %>">All</a>
+  <% ['unassigned','searching','assigned','en_route','arrived','in_progress','completed','cancelled'].forEach(s => { %><a href="/admin/bookings?status=<%= s %>" class="<%= filter.status === s ? 'on' : '' %>"><%= h.STATUS_LABELS[s] %><span class="n"><%= counts[s] || 0 %></span></a><% }) %>
+</div>
+<form class="filters">
+  <input type="hidden" name="status" value="<%= filter.status %>">
+  <input type="search" name="q" placeholder="Booking ID, phone, name" value="<%= filter.q %>">
+  <input type="date" name="date" value="<%= filter.date %>">
+  <button class="btn ghost">Filter</button>
+  <% if (filter.q || filter.date) { %><a class="btn ghost" href="/admin/bookings?status=<%= filter.status %>">Clear</a><% } %>
+</form>
+<div class="card flush">
+  <% if (!bookings.length) { %><div class="empty">No bookings match.</div><% } else { %>
+  <table class="table">
+    <thead><tr><th>Booking</th><th>Customer</th><th>Service</th><th>When</th><th>Professional</th><th class="right">Amount</th><th>Status</th></tr></thead>
+    <tbody>
+    <% bookings.forEach(b => { %>
+      <tr class="click" onclick="location='/admin/bookings/<%= b.code %>'">
+        <td><b><%= b.code %></b></td>
+        <td><%= b.customer || '—' %><div class="muted" style="font-size:12px"><%= b.customer_phone %></div></td>
+        <td><%= b.items %><div class="muted" style="font-size:12px"><%= b.locality %></div></td>
+        <td class="nowrap"><%= h.prettyDate(b.service_date) %><div class="muted" style="font-size:12px"><%= h.prettySlot(b.slot) %></div></td>
+        <td><%= b.worker || '—' %></td>
+        <td class="right"><%= h.rupees(b.total) %></td>
+        <td><span class="badge <%= b.status %>"><%= h.STATUS_LABELS[b.status] %></span></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table><% } %>
+</div>
+<%- include('_bottom') %>

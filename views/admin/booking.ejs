@@ -1,0 +1,80 @@
+<%- include('_top', { needsMap: true }) %>
+<div class="page-head">
+  <div><a href="/admin/bookings" class="muted">← Bookings</a><h1 class="mt8"><%= booking.code %> <span class="badge <%= booking.status %>" style="vertical-align:middle"><%= h.STATUS_LABELS[booking.status] %></span></h1></div>
+  <div class="row">
+    <% if (['assigned','unassigned','searching','en_route'].includes(booking.status)) { %>
+      <form method="post" action="/admin/bookings/<%= booking.code %>/redispatch"><button class="btn ghost">Re-run auto matching</button></form>
+    <% } %>
+  </div>
+</div>
+<div class="split" style="grid-template-columns: 1fr 380px">
+  <div class="stack">
+    <div class="grid g2">
+      <div class="card">
+        <h3>Customer</h3>
+        <dl class="kv"><dt>Name</dt><dd><%= booking.customer || '—' %></dd><dt>Phone</dt><dd>+91 <%= booking.customer_phone %></dd><dt>Email</dt><dd><%= booking.customer_email || '—' %></dd>
+        <dt>Address</dt><dd><%= booking.house %><%= booking.street ? ', ' + booking.street : '' %><br><%= booking.landmark ? booking.landmark + ', ' : '' %><%= booking.locality %> <%= booking.pincode %></dd>
+        <% if (booking.notes) { %><dt>Notes</dt><dd><%= booking.notes %></dd><% } %></dl>
+      </div>
+      <div class="card">
+        <h3>Service</h3>
+        <dl class="kv"><dt>Category</dt><dd><%= booking.cat_name %></dd><dt>When</dt><dd><%= h.prettyDate(booking.service_date) %>, <%= h.prettySlot(booking.slot) %></dd><dt>Duration</dt><dd><%= booking.duration_min %> min</dd>
+        <dt>Professional</dt><dd><%= booking.worker ? booking.worker + ' (+91 ' + booking.worker_phone + ')' : '—' %></dd><dt>Start OTP</dt><dd><%= booking.start_otp %></dd>
+        <% if (booking.rating) { %><dt>Rating</dt><dd><span class="stars"><%= '★'.repeat(booking.rating) %></span> <%= booking.review || '' %></dd><% } %></dl>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Items and payment</h3>
+      <table class="table"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead><tbody>
+        <% items.forEach(i => { %><tr><td><%= i.name %></td><td class="right"><%= i.qty %></td><td class="right"><%= h.rupees(i.unit_price) %></td><td class="right"><%= h.rupees(i.unit_price * i.qty) %></td></tr><% }) %>
+      </tbody></table>
+      <div style="max-width:340px;margin-left:auto" class="mt16">
+        <div class="summary-row"><span>Item total</span><span><%= h.rupees(booking.item_total) %></span></div>
+        <% if (booking.discount) { %><div class="summary-row green"><span>Discount (<%= booking.coupon %>)</span><span>− <%= h.rupees(booking.discount) %></span></div><% } %>
+        <div class="summary-row"><span>Fees and GST</span><span><%= h.rupees(booking.platform_fee + booking.visit_fee + booking.tax) %></span></div>
+        <div class="summary-row total"><span>Paid</span><span><%= h.rupees(booking.total) %></span></div>
+        <% if (booking.refund_amount) { %><div class="summary-row" style="color:var(--danger)"><span>Refunded</span><span>− <%= h.rupees(booking.refund_amount) %></span></div><% } %>
+        <% if (booking.commission !== null) { %><div class="summary-row muted"><span>Commission (<%= booking.commission_pct %>%)</span><span><%= h.rupees(booking.commission) %></span></div><div class="summary-row muted"><span>Professional's share</span><span><%= h.rupees(booking.worker_earning) %></span></div><% } %>
+      </div>
+      <p class="muted mb0" style="font-size:13px">Payment: <span class="badge <%= booking.payment_status %>"><%= booking.payment_status %></span> <%= booking.payment_ref || '' %></p>
+    </div>
+    <div class="card"><h3>Location</h3><div id="map" class="map"></div></div>
+    <div class="card flush">
+      <div class="card-head"><h3>Messages sent</h3><a href="/admin/messages">All messages</a></div>
+      <% if (!messages.length) { %><div class="empty">None yet.</div><% } else { %>
+      <table class="table"><tbody><% messages.forEach(m => { %><tr><td class="nowrap"><span class="badge"><%= m.channel.toUpperCase() %></span></td><td><%= m.recipient %></td><td><%= m.subject || m.body.slice(0, 90) %></td><td><span class="badge <%= m.status %>"><%= m.status %></span></td><td class="right"><a href="/admin/messages/<%= m.id %>" target="_blank">View</a></td></tr><% }) %></tbody></table><% } %>
+    </div>
+  </div>
+  <aside class="stack">
+    <% if (options.length) { %>
+    <div class="card">
+      <h3>Assign a professional</h3>
+      <form method="post" action="/admin/bookings/<%= booking.code %>/assign">
+        <select name="worker_id" required>
+          <% options.forEach(w => { %><option value="<%= w.id %>" <%= w.id === booking.worker_id ? 'selected' : '' %>><%= w.name %> · ★<%= (w.rating || 0).toFixed(1) %><%= w.distance !== null ? ' · ' + w.distance + ' km' : '' %><%= w.busy ? ' · busy at this time' : '' %><%= w.coversArea ? '' : ' · outside area' %><%= w.online ? '' : ' · offline' %></option><% }) %>
+        </select>
+        <button class="btn block mt8"><%= booking.worker_id ? 'Change professional' : 'Assign' %></button>
+      </form>
+    </div>
+    <% } %>
+    <div class="card">
+      <h3>Timeline</h3>
+      <ul class="timeline"><% events.forEach(e => { %><li><b><%= h.STATUS_LABELS[e.status] || e.status.replace(/_/g, ' ') %></b> <small class="muted">· <%= e.actor %></small><% if (e.note) { %><div class="muted" style="font-size:13px"><%= e.note %></div><% } %><small><%= e.at %></small></li><% }) %></ul>
+    </div>
+    <% if (offers.length) { %>
+    <div class="card"><h3>Offers sent</h3><% offers.forEach(o => { %><div class="summary-row"><span><%= o.name %><%= o.distance_km !== null ? ' · ' + o.distance_km + ' km' : '' %></span><span class="badge <%= o.response === 'accepted' ? 'ok' : o.response === 'pending' ? 'warn' : '' %>"><%= o.response %></span></div><% }) %></div>
+    <% } %>
+    <% if (!['completed','cancelled'].includes(booking.status)) { %>
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:600;color:var(--danger)">Cancel booking</summary>
+      <form method="post" action="/admin/bookings/<%= booking.code %>/cancel" class="mt16" onsubmit="return confirm('Cancel and refund?')">
+        <div class="field"><label>Refund amount (Rs)</label><input type="number" name="refund" min="0" max="<%= booking.total %>" value="<%= booking.payment_status === 'paid' ? booking.total : 0 %>"><div class="hint">Policy refund: <%= h.rupees(refund) %></div></div>
+        <div class="field"><label>Reason</label><input type="text" name="reason" placeholder="e.g. No professional available"></div>
+        <button class="btn danger block">Cancel booking</button>
+      </form>
+    </details>
+    <% } %>
+  </aside>
+</div>
+<script>HSMap.show(document.getElementById('map'), [{ lat: <%= booking.lat || 'null' %>, lng: <%= booking.lng || 'null' %>, kind: 'home', label: '<%= booking.code %>' }], { zoom: 15 });</script>
+<%- include('_bottom') %>

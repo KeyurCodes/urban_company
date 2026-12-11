@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+<rect width="320" height="200" fill="#f1ecf8"/><rect y="150" width="320" height="50" fill="#e0d8ee"/>
+
+<path d="M40 150 l20 -16 h200 l20 16 l-20 16 h-200z" fill="#c9b5e8"/><path d="M60 138 h200 M50 150 h220 M60 162 h200" stroke="#b39bd9" stroke-width="2"/>
+<rect x="76" y="64" width="168" height="54" rx="16" fill="#7b61c4"/><rect x="62" y="88" width="196" height="40" rx="12" fill="#6a50b6"/>
+<rect x="54" y="80" width="26" height="56" rx="12" fill="#5b45a6"/><rect x="240" y="80" width="26" height="56" rx="12" fill="#5b45a6"/>
+<rect x="88" y="74" width="66" height="30" rx="10" fill="#8f78d4"/><rect x="166" y="74" width="66" height="30" rx="10" fill="#8f78d4"/>
+<rect x="66" y="128" width="8" height="10" fill="#3d2f73"/><rect x="246" y="128" width="8" height="10" fill="#3d2f73"/>
+<g transform="translate(262 70)"><rect x="6" y="0" width="5" height="70" fill="#33413e" transform="rotate(14 8 70)"/><rect x="-4" y="66" width="34" height="14" rx="6" fill="#e5603f"/><circle cx="2" cy="82" r="4" fill="#33413e"/><circle cx="24" cy="82" r="4" fill="#33413e"/></g>
+<circle cx="120" cy="96" r="7" fill="#fff" fill-opacity=".85" stroke="#cfe6f2" stroke-width="1.5"/><circle cx="132" cy="86" r="5" fill="#fff" fill-opacity=".85" stroke="#cfe6f2" stroke-width="1.5"/><circle cx="200" cy="98" r="8" fill="#fff" fill-opacity=".85" stroke="#cfe6f2" stroke-width="1.5"/><circle cx="212" cy="88" r="4" fill="#fff" fill-opacity=".85" stroke="#cfe6f2" stroke-width="1.5"/><circle cx="108" cy="88" r="4" fill="#fff" fill-opacity=".85" stroke="#cfe6f2" stroke-width="1.5"/><path transform="translate(40 40) scale(1)" d="M0-10 L2.5-2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5-2.5Z" fill="#fff"/><path transform="translate(280 40) scale(0.8)" d="M0-10 L2.5-2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5-2.5Z" fill="#fff"/><path transform="translate(160 40) scale(0.7)" d="M0-10 L2.5-2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5-2.5Z" fill="#7b61c4"/></svg>

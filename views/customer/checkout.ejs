@@ -1,0 +1,197 @@
+<%- include('../partials/header', { needsMap: true }) %>
+<div class="wrap">
+  <h1 class="mt24">Book your service</h1>
+  <%- include('../partials/flash') %>
+  <form method="post" action="/checkout" id="checkout">
+  <div class="split">
+    <div class="stack">
+      <div class="card">
+        <h3>1. Your details</h3>
+        <div class="grid g2">
+          <div class="field mb0"><label for="name">Full name</label><input id="name" name="name" type="text" required value="<%= customer.name || '' %>" autocomplete="name"></div>
+          <div class="field mb0"><label for="email">Email <span class="muted">(for booking updates and invoice)</span></label><input id="email" name="email" type="email" value="<%= customer.email || '' %>" autocomplete="email"></div>
+        </div>
+        <p class="muted mb0 mt8" style="font-size:13px">Mobile: +91 <%= customer.phone %></p>
+      </div>
+
+      <div class="card">
+        <h3>2. Service address</h3>
+        <% addresses.forEach((a, i) => { %>
+          <label class="addr"><input type="radio" name="address_id" value="<%= a.id %>" data-pincode="<%= a.pincode %>" data-lat="<%= a.lat %>" data-lng="<%= a.lng %>" <%= i === 0 ? 'checked' : '' %>>
+            <span><b><%= a.house %></b><%= a.street ? ', ' + a.street : '' %><br><span class="muted"><%= a.landmark ? a.landmark + ', ' : '' %><%= a.locality %> <%= a.pincode %></span></span></label>
+        <% }) %>
+        <label class="addr"><input type="radio" name="address_id" value="new" data-pincode="" <%= addresses.length ? '' : 'checked' %>><span><b>Add a new address</b></span></label>
+
+        <div id="new-address" class="<%= addresses.length ? 'hidden' : '' %> mt16">
+          <div class="geo-row" style="position:relative">
+            <input type="search" id="geo-q" placeholder="Search your society, street or landmark" autocomplete="off">
+            <button type="button" class="btn ghost" id="geo-me" title="Use my current location"><%- icon('navigation', 16) %>Locate me</button>
+            <div id="suggest" class="suggest hidden"></div>
+          </div>
+          <div class="track-card">
+            <div id="map" class="map" style="height:300px;border:0;border-radius:0"></div>
+            <div class="track-bar"><span id="near-text" class="muted" style="font-size:13px">Looking for professionals near you…</span></div>
+          </div>
+          <p class="muted mt8" style="font-size:12px">Tap the map or drag the pin to your building. We'll fill in the address for you.</p>
+          <div id="picked" class="addr-chip hidden"><%- icon('pin', 16) %><span id="picked-text"></span></div>
+          <input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
+          <div class="grid g2 mt16">
+            <div class="field"><label>Flat / house no. and building</label><input type="text" name="house" id="house" placeholder="e.g. B-402, Shivalik Heights"></div>
+            <div class="field"><label>Street / society / area</label><input type="text" name="street" id="street"></div>
+            <div class="field"><label>Landmark <span class="muted">(optional)</span></label><input type="text" name="landmark" id="landmark"></div>
+            <div class="field"><label>Area / pincode</label>
+              <select name="pincode" id="pincode">
+                <% Object.entries(cities).forEach(([city, list]) => { %><optgroup label="<%= city %>"><% list.forEach(a => { %><option value="<%= a.pincode %>" data-lat="<%= a.lat %>" data-lng="<%= a.lng %>" data-city="<%= a.city %>" <%= a.pincode === pincode ? 'selected' : '' %>><%= a.locality %>, <%= city %> · <%= a.pincode %></option><% }) %></optgroup><% }) %>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. Date and time</h3>
+        <div class="slot-days" id="days"></div>
+        <div class="slot-grid" id="slots"></div>
+        <input type="hidden" name="date" id="date"><input type="hidden" name="slot" id="slot">
+        <p class="muted mt16 mb0" style="font-size:13px">The professional arrives within 30 minutes of the slot start time.</p>
+      </div>
+
+      <div class="card">
+        <h3>4. Anything we should know?</h3>
+        <textarea name="notes" placeholder="E.g. pet at home, bring a ladder, parking near gate 2"></textarea>
+      </div>
+    </div>
+
+    <aside class="sticky">
+      <div class="card">
+        <h3>Booking summary</h3>
+        <% cart.items.forEach(i => { %><div class="summary-row"><span><%= i.name %> × <%= i.qty %></span><span><%= h.rupees(i.price * i.qty) %></span></div><% }) %>
+        <div class="divider"></div>
+        <%- include('_summary', { p: priced }) %>
+        <% if (cart.coupon) { %>
+          <div class="muted mt8" style="font-size:13px"><span class="code"><%= cart.coupon %></span> applied · <button class="link" form="rm-coupon">Remove</button></div>
+        <% } else if (coupons.length) { %>
+          <div class="mt16" style="font-size:14px"><b>Save more</b></div>
+          <% coupons.forEach(c => { %><div class="coupon-row" style="padding:8px 0"><span><span class="code"><%= c.code %></span> <small class="muted"><%= c.kind === 'pct' ? c.value + '% off' : h.rupees(c.value) + ' off' %></small></span><button class="btn ghost sm" form="ap-<%= c.code %>">Apply</button></div><% }) %>
+        <% } %>
+        <div id="when" class="muted mt16" style="font-size:14px">Pick a time slot</div>
+        <button class="btn block lg mt16" id="pay" disabled>Proceed to pay <%= h.rupees(priced.total) %></button>
+        <p class="muted mt8 mb0" style="font-size:12px">Free cancellation until <%= policy.freeHours %> hours before the slot. <a href="/refund-policy">Policy</a></p>
+      </div>
+    </aside>
+  </div>
+  </form>
+  <form id="rm-coupon" method="post" action="/cart/coupon"><input type="hidden" name="remove" value="1"><input type="hidden" name="back" value="checkout"></form>
+  <% coupons.forEach(c => { %><form id="ap-<%= c.code %>" method="post" action="/cart/coupon"><input type="hidden" name="code" value="<%= c.code %>"><input type="hidden" name="back" value="checkout"></form><% }) %>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---- Time slots ---- */
+  const state = { days: <%- JSON.stringify(slots) %>, day: null, slot: null };
+  function renderSlots() {
+    $('days').innerHTML = state.days.map((d, i) => `<div class="slot-day ${state.day === i ? 'active' : ''}" data-i="${i}">${d.label}<br><small>${d.date.slice(8)}/${d.date.slice(5, 7)}</small></div>`).join('');
+    const d = state.days[state.day];
+    $('slots').innerHTML = d ? d.slots.map(s => `<div class="slot ${s.available ? '' : 'off'} ${state.slot === s.time ? 'active' : ''}" data-t="${s.time}" data-ok="${s.available}">${s.label}<small>${s.available ? (s.left <= 2 ? s.left + ' left' : 'Available') : 'Full'}</small></div>`).join('') : '<p class="muted">No slots available.</p>';
+    $('date').value = d ? d.date : '';
+    $('slot').value = state.slot || '';
+    $('pay').disabled = !state.slot;
+    $('when').textContent = state.slot ? `${d.label}, ${d.slots.find(s => s.time === state.slot).label}` : 'Pick a time slot';
+  }
+  $('days').addEventListener('click', e => { const el = e.target.closest('.slot-day'); if (!el) return; state.day = +el.dataset.i; state.slot = null; renderSlots(); });
+  $('slots').addEventListener('click', e => { const el = e.target.closest('.slot'); if (!el || el.dataset.ok !== 'true') return; state.slot = el.dataset.t; renderSlots(); });
+  let currentPin = null;
+  async function loadSlots(pin) {
+    if (!pin || pin === currentPin) return;
+    currentPin = pin;
+    const r = await fetch('/api/slots?pincode=' + pin).then(r => r.json());
+    if (!r.ok) { $('slots').innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
+    state.days = r.days; state.slot = null;
+    state.day = Math.max(0, r.days.findIndex(d => d.slots.some(s => s.available)));
+    renderSlots();
+  }
+  state.day = Math.max(0, state.days.findIndex(d => d.slots.some(s => s.available)));
+  currentPin = '<%= pincode %>';
+  renderSlots();
+
+  /* ---- Address on the map ---- */
+  const pinSel = $('pincode');
+  let picker = null, proMarkers = [];
+  const opt = () => pinSel.selectedOptions[0];
+
+  async function showNearby(lat, lng) {
+    const r = await fetch(`/api/nearby?lat=${lat}&lng=${lng}`).then(x => x.json()).catch(() => null);
+    if (!r || !picker) return;
+    proMarkers.splice(0).forEach(m => m.remove());
+    r.pros.forEach(p => proMarkers.push(picker.map.addMarker({ lat: p.lat, lng: p.lng, kind: 'dot' })));
+    $('near-text').innerHTML = r.count
+      ? `<span class="dot on"></span> <b>${r.count} professional${r.count === 1 ? '' : 's'} online near you</b> · nearest ${r.nearestKm < 1 ? 'under 1 km' : 'about ' + r.nearestKm + ' km'} away`
+      : 'No professionals online right now. We\'ll assign one as soon as someone is free.';
+  }
+
+  function fill(addr, area, focus) {
+    $('street').value = [addr.line1, addr.area].filter(Boolean).join(', ') || $('street').value;
+    if (area) { pinSel.value = area.pincode; loadSlots(area.pincode); }
+    $('picked').classList.remove('hidden');
+    $('picked-text').innerHTML = `<b>${esc(addr.line1 || addr.area || 'Selected location')}</b><br><span class="muted">${esc(addr.label)}</span>`;
+    if (focus) $('house').focus();
+  }
+
+  async function onPick(lat, lng, how) {
+    $('lat').value = lat.toFixed(6); $('lng').value = lng.toFixed(6);
+    showNearby(lat, lng);
+    const addr = await HSMap.reverse(lat, lng);
+    const area = await fetch(`/api/nearest-area?lat=${lat}&lng=${lng}&postcode=${addr ? addr.postcode : ''}`).then(x => x.json()).catch(() => ({ ok: false }));
+    if (!addr) return;
+    if (!area.ok) {
+      picker.map.popup(lat, lng, `<div class="map-pop"><b>${esc(addr.line1 || addr.area || 'This location')}</b><span style="color:#c0392b;font-size:13px">We don't serve this location yet.</span></div>`);
+      return;
+    }
+    if (how === 'move') return fill(addr, area);
+    const id = 'use-' + Date.now();
+    picker.map.popup(lat, lng, `<div class="map-pop"><b>${esc(addr.line1 || addr.area || 'This location')}</b><span class="muted" style="font-size:12px">${esc(addr.label)}</span><button type="button" class="btn sm" id="${id}">Use this address</button></div>`);
+    setTimeout(() => { const b = document.getElementById(id); if (b) b.onclick = () => { picker.map.closePopup(); fill(addr, area, true); }; }, 50);
+  }
+
+  function ensureMap(lat, lng) {
+    if (picker) { picker.map.resize(); return; }
+    lat = lat || +opt().dataset.lat; lng = lng || +opt().dataset.lng;
+    picker = HSMap.picker($('map'), lat, lng, onPick);
+    $('lat').value = lat; $('lng').value = lng;
+    showNearby(lat, lng);
+  }
+
+  document.querySelectorAll('input[name=address_id]').forEach(r => r.addEventListener('change', () => {
+    const isNew = r.value === 'new';
+    $('new-address').classList.toggle('hidden', !isNew);
+    $('house').required = isNew;
+    if (isNew) { ensureMap(); loadSlots(pinSel.value); } else loadSlots(r.dataset.pincode);
+  }));
+  pinSel.addEventListener('change', () => { if (picker) picker.moveTo(+opt().dataset.lat, +opt().dataset.lng, 15); loadSlots(pinSel.value); });
+  const checked = document.querySelector('input[name=address_id]:checked');
+  if (!checked || checked.value === 'new') { $('house').required = true; ensureMap(); }
+
+  // Search with suggestions as you type
+  let t = null;
+  $('geo-q').addEventListener('input', () => {
+    clearTimeout(t);
+    const q = $('geo-q').value.trim();
+    if (q.length < 3) { $('suggest').classList.add('hidden'); return; }
+    t = setTimeout(async () => {
+      const o = opt();
+      const res = await HSMap.search(q + ', ' + o.dataset.city, { lat: +o.dataset.lat, lng: +o.dataset.lng });
+      $('suggest').innerHTML = res.length ? res.map((r, i) => `<div data-i="${i}">${esc(r.label)}</div>`).join('') : '<div>No match. Tap the map instead.</div>';
+      $('suggest').classList.remove('hidden');
+      $('suggest').onclick = e => { const el = e.target.closest('[data-i]'); if (!el) return; const r = res[+el.dataset.i]; $('suggest').classList.add('hidden'); $('geo-q').value = ''; picker.moveTo(r.lat, r.lng, 17); };
+    }, 400);
+  });
+  $('geo-q').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.geo-row')) $('suggest').classList.add('hidden'); });
+  $('geo-me').onclick = () => navigator.geolocation && navigator.geolocation.getCurrentPosition(
+    p => picker.moveTo(p.coords.latitude, p.coords.longitude, 17),
+    () => alert('Could not get your location. Search or tap the map instead.'), { timeout: 10000 });
+})();
+</script>
+<%- include('../partials/footer') %>
